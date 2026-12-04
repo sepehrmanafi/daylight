@@ -1,0 +1,85 @@
+/*
+ * Friendlier flat look for the setup palette cards and the focus timer.
+ * Phone widths only. These rules change appearance only: text, options,
+ * colors from the themes, and timer behavior are unchanged.
+ */
+@media (max-width: 767px) {
+  .setup-journey .journey-palettes > button {
+    border: 2px solid var(--ui-line);
+    border-radius: 20px;
+    box-shadow: 0 4px 0 var(--ui-line);
+    transition:
+      transform 0.2s ease,
+      box-shadow 0.2s ease,
+      background 0.2s ease;
+    animation: flat-card-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+  .setup-journey .journey-palettes > button:nth-child(2) {
+    animation-delay: 70ms;
+  }
+  .setup-journey .journey-palettes > button:nth-child(3) {
+    animation-delay: 140ms;
+  }
+  .setup-journey .journey-palettes > button:nth-child(4) {
+    animation-delay: 210ms;
+  }
+  .setup-journey .journey-palettes > button:hover {
+    transform: translateY(-2px);
+  }
+  .setup-journey .journey-palettes > button:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 var(--ui-line);
+  }
+  .setup-journey .journey-palettes > button > i {
+    border-radius: 42% 58% 55% 45% / 50% 46% 54% 50%;
+    box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.55);
+  }
+  .setup-journey .journey-palettes > button.selected {
+    border-color: var(--ui-strong);
+    box-shadow: 0 4px 0 var(--ui-strong);
+  }
+
+  .zen-focus-container {
+    border-radius: 28px;
+    border: 2px solid rgba(0, 0, 0, 0.05);
+    box-shadow: 0 8px 0 rgba(0, 0, 0, 0.03);
+  }
+  .zen-focus-container .zen-aura-pulse {
+    border-radius: 44% 56% 52% 48% / 50% 45% 55% 50%;
+  }
+  .zen-focus-container .zen-dial-track,
+  .zen-focus-container .zen-dial-progress {
+    stroke-width: 11;
+  }
+  .zen-focus-container .zen-intent-card {
+    border-radius: 18px;
+  }
+  .zen-focus-container .zen-btn-primary {
+    box-shadow: 0 6px 0 rgba(0, 0, 0, 0.18);
+    transition:
+      transform 0.15s,
+      box-shadow 0.15s,
+      background 0.2s;
+  }
+  .zen-focus-container .zen-btn-primary:active {
+    transform: translateY(3px);
+    box-shadow: 0 3px 0 rgba(0, 0, 0, 0.18);
+  }
+}
+
+@keyframes flat-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .setup-journey .journey-palettes > button {
+    animation: none;
+  }
+}

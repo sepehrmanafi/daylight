@@ -23,6 +23,7 @@ import {
   IllustrationStep4,
 } from "./OnboardingIllustrations.jsx";
 import { useSwipe } from "./useSwipe.js";
+import "./flatControls.css";
 
 const stories = [
   {
