@@ -4,6 +4,7 @@ import { trackEvent } from "./analytics.js";
 import { INTRO_COPY, INTRO_SLIDES } from "./introConfig.js";
 import { INTRO_ILLUSTRATIONS } from "./IntroIllustrations.jsx";
 import "./intro.css";
+import "./bottomBars.css";
 
 function clampSlide(index) {
   return Math.max(0, Math.min(INTRO_SLIDES.length - 1, index));
