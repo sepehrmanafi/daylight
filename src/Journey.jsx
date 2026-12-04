@@ -24,6 +24,7 @@ import {
 } from "./OnboardingIllustrations.jsx";
 import { useSwipe } from "./useSwipe.js";
 import "./flatControls.css";
+import "./bottomBars.css";
 
 const stories = [
   {

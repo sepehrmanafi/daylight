@@ -1,0 +1,81 @@
+/*
+ * Bottom areas on phones: setup footer, intro footer, and focus summary.
+ * Phone widths only. Text, options, actions, and timer behavior stay the same.
+ * Dot hit areas grow through ::after so the visual layout does not shift.
+ */
+@media (max-width: 767px) {
+  /* Setup question footer */
+  .setup-journey .journey-footer {
+    box-shadow: 0 -8px 20px rgba(0, 0, 0, 0.05);
+  }
+  .setup-journey .journey-back {
+    box-shadow: 0 3px 0 rgba(0, 0, 0, 0.08);
+  }
+  .setup-journey .journey-next {
+    min-height: 48px;
+    border-radius: 999px;
+    box-shadow: 0 5px 0 rgba(0, 0, 0, 0.18);
+    transition:
+      transform 0.15s,
+      box-shadow 0.15s,
+      background 0.2s;
+  }
+  .setup-journey .journey-next:active {
+    transform: translateY(3px);
+    box-shadow: 0 2px 0 rgba(0, 0, 0, 0.18);
+  }
+  .setup-journey .journey-dots button {
+    position: relative;
+  }
+  .setup-journey .journey-dots button::after {
+    content: "";
+    position: absolute;
+    inset: -12px -9px;
+  }
+
+  /* Intro footer */
+  .intro-slider .intro-back {
+    box-shadow: 0 3px 0 color-mix(in srgb, var(--intro-ink) 12%, transparent);
+  }
+  .intro-slider .intro-skip {
+    min-height: 44px;
+  }
+  .intro-slider .intro-dots button {
+    position: relative;
+  }
+  .intro-slider .intro-dots button::after {
+    content: "";
+    position: absolute;
+    inset: -6px -4px;
+  }
+  .intro-slider .intro-primary {
+    box-shadow: 0 8px 0 color-mix(in srgb, var(--intro-ink) 30%, transparent);
+    transition:
+      transform 0.15s,
+      box-shadow 0.15s,
+      background-color 300ms ease;
+  }
+  .intro-slider .intro-primary:active {
+    transform: translateY(3px);
+    box-shadow: 0 4px 0 color-mix(in srgb, var(--intro-ink) 30%, transparent);
+  }
+
+  /* Focus summary below the timer */
+  .focus-bottom {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+  }
+  .focus-summary {
+    border: 2px solid #e7e7dc;
+    border-radius: 20px;
+    box-shadow: 0 5px 0 #e7e7dc;
+  }
+  .zen-focus-footer {
+    margin-top: 16px;
+    font-size: 12px;
+  }
+  .zen-focus-container .zen-btn-primary {
+    white-space: nowrap;
+  }
+}

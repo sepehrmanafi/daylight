@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { playChime, startAmbientSound, stopAmbientSound } from "./audio.js";
 import "./flatControls.css";
+import "./bottomBars.css";
 
 /**
  * ZenPulseFocus: A calm, ultra-minimalist, editorial focus environment.
