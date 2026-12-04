@@ -1,10 +1,11 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
+import { FlatStep1, FlatStep2, FlatStep3, FlatStep4 } from "./OnboardingFlatScenes.jsx";
 
 // Original SVG vector characters inspired by modern editorial storybooks
 // Features warm pastel palettes (warm sunshine gold, soft blush pink, gentle sky lavender)
 // with expressive hand-drawn aesthetics, organic shapes, and joyful characters.
 
-export function IllustrationStep1() {
+function IllustrationStep1Desktop() {
   // Inspired by: Adventurer with map, companion puppy, warm sunshine tones, discovery & planning
   return (
     <div className="onboard-svg-scene scene-1" aria-hidden="true">
@@ -86,7 +87,7 @@ export function IllustrationStep1() {
   );
 }
 
-export function IllustrationStep2() {
+function IllustrationStep2Desktop() {
   // Inspired by: Creator with moodboards/canvases, lilac & blue tones, creative clarity
   return (
     <div className="onboard-svg-scene scene-2" aria-hidden="true">
@@ -144,7 +145,7 @@ export function IllustrationStep2() {
   );
 }
 
-export function IllustrationStep3() {
+function IllustrationStep3Desktop() {
   // Inspired by: Stargazer / dreamer with telescope and planet, pink & lilac cosmic mood
   return (
     <div className="onboard-svg-scene scene-3" aria-hidden="true">
@@ -198,7 +199,7 @@ export function IllustrationStep3() {
   );
 }
 
-export function IllustrationStep4() {
+function IllustrationStep4Desktop() {
   // Inspired by: Harvest / wheelbarrow / progress, warm sunny apricot garden
   return (
     <div className="onboard-svg-scene scene-4" aria-hidden="true">
@@ -254,3 +255,36 @@ export {
   IllustrationStep3 as IntroScene3,
   IllustrationStep4 as IntroScene4,
 };
+
+/* Phones get the flat character scenes; wider screens keep the existing art. */
+const MOBILE_SCENE_QUERY = "(max-width: 767px)";
+
+function useMobileScene() {
+  const [mobile, setMobile] = useState(
+    () => typeof window !== "undefined" && window.matchMedia(MOBILE_SCENE_QUERY).matches,
+  );
+  useEffect(() => {
+    const media = window.matchMedia(MOBILE_SCENE_QUERY);
+    const update = () => setMobile(media.matches);
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, []);
+  return mobile;
+}
+
+export function IllustrationStep1() {
+  return useMobileScene() ? <FlatStep1 /> : <IllustrationStep1Desktop />;
+}
+
+export function IllustrationStep2() {
+  return useMobileScene() ? <FlatStep2 /> : <IllustrationStep2Desktop />;
+}
+
+export function IllustrationStep3() {
+  return useMobileScene() ? <FlatStep3 /> : <IllustrationStep3Desktop />;
+}
+
+export function IllustrationStep4() {
+  return useMobileScene() ? <FlatStep4 /> : <IllustrationStep4Desktop />;
+}
