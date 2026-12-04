@@ -4,41 +4,133 @@
  * Dot hit areas grow through ::after so the visual layout does not shift.
  */
 @media (max-width: 767px) {
-  /* Setup question footer */
-  .setup-journey .journey-footer {
-    box-shadow: 0 -8px 20px rgba(0, 0, 0, 0.05);
+  /* Setup question dock: a floating card with a segmented progress bar
+     on top and the back and continue controls underneath. */
+  .setup-journey .journey-footer,
+  .setup-journey.is-palette-step .journey-footer {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    width: auto;
+    max-width: 540px;
+    margin: 0 auto;
+    padding: 10px;
+    display: grid;
+    grid-template-columns: 52px minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    gap: 8px 10px;
+    align-items: center;
+    border: 2px solid rgba(255, 255, 255, 0.8);
+    border-radius: 28px;
+    background: color-mix(in srgb, #fffdf6 93%, transparent);
+    box-shadow:
+      0 10px 0 rgba(0, 0, 0, 0.06),
+      0 22px 40px -14px rgba(0, 0, 0, 0.3);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
   }
-  .setup-journey .journey-back {
-    box-shadow: 0 3px 0 rgba(0, 0, 0, 0.08);
+  .setup-journey {
+    padding-bottom: calc(146px + env(safe-area-inset-bottom, 0px));
   }
-  .setup-journey .journey-next {
-    min-height: 48px;
-    border-radius: 999px;
-    box-shadow: 0 5px 0 rgba(0, 0, 0, 0.18);
-    transition:
-      transform 0.15s,
-      box-shadow 0.15s,
-      background 0.2s;
-  }
-  .setup-journey .journey-next:active {
-    transform: translateY(3px);
-    box-shadow: 0 2px 0 rgba(0, 0, 0, 0.18);
+  .setup-journey .journey-dots {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    width: 100%;
+    gap: 6px;
   }
   .setup-journey .journey-dots button {
     position: relative;
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 0;
+    height: 22px;
+    padding: 0;
   }
   .setup-journey .journey-dots button::after {
     content: "";
     position: absolute;
-    inset: -12px -9px;
+    inset: -10px -4px;
+  }
+  .setup-journey .journey-dots button > i,
+  .setup-journey .journey-dots button[aria-current="step"] > i {
+    width: 100%;
+    height: 7px;
+    border-radius: 999px;
+  }
+  .setup-journey .journey-back {
+    grid-column: 1;
+    grid-row: 2;
+    width: 52px;
+    height: 52px;
+    border: 2px solid rgba(54, 69, 48, 0.16);
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.75);
+    box-shadow: 0 4px 0 rgba(54, 69, 48, 0.1);
+    transition:
+      transform 0.15s,
+      box-shadow 0.15s;
+  }
+  .setup-journey .journey-back:active:not(:disabled) {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 rgba(54, 69, 48, 0.1);
+  }
+  .setup-journey .journey-back:disabled {
+    box-shadow: none;
+  }
+  .setup-journey .journey-next {
+    grid-column: 2;
+    grid-row: 2;
+    width: 100%;
+    min-width: 0;
+    min-height: 52px;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 0 8px 0 18px;
+    border-radius: 18px;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: -0.1px;
+    white-space: nowrap;
+    box-shadow: 0 5px 0 rgba(0, 0, 0, 0.22);
+    transition:
+      transform 0.15s,
+      box-shadow 0.15s,
+      background 0.2s,
+      opacity 0.2s;
+  }
+  .setup-journey .journey-next > svg {
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    padding: 10px;
+    box-sizing: border-box;
+    border-radius: 13px;
+    background: rgba(255, 255, 255, 0.2);
+    animation: dock-nudge 1.8s ease-in-out infinite;
+  }
+  .setup-journey .journey-next:active:not(:disabled) {
+    transform: translateY(3px) scale(1);
+    box-shadow: 0 2px 0 rgba(0, 0, 0, 0.22);
+  }
+  .setup-journey .journey-next:disabled {
+    opacity: 0.5;
+    box-shadow: none;
   }
 
-  /* Intro footer */
-  .intro-slider .intro-back {
-    box-shadow: 0 3px 0 color-mix(in srgb, var(--intro-ink) 12%, transparent);
+  /* Intro footer: dots on top, then back and a chunky primary button. */
+  .intro-slider .intro-footer {
+    min-height: 0;
+    grid-template-columns: 56px minmax(0, 1fr);
+    grid-template-areas:
+      "dots dots"
+      "back next";
+    gap: 12px 12px;
+    padding: 4px 0 calc(12px + env(safe-area-inset-bottom, 0px));
   }
-  .intro-slider .intro-skip {
-    min-height: 44px;
+  .intro-slider .intro-dots {
+    grid-area: dots;
+    gap: 6px;
   }
   .intro-slider .intro-dots button {
     position: relative;
@@ -48,16 +140,52 @@
     position: absolute;
     inset: -6px -4px;
   }
+  .intro-slider .intro-back {
+    grid-area: back;
+    width: 56px;
+    height: 56px;
+    border: 2px solid color-mix(in srgb, var(--intro-ink) 16%, transparent);
+    border-radius: 20px;
+    background: color-mix(in srgb, var(--intro-bg) 55%, white);
+    box-shadow: 0 4px 0 color-mix(in srgb, var(--intro-ink) 12%, transparent);
+  }
+  .intro-slider .intro-back:disabled {
+    box-shadow: none;
+  }
+  .intro-slider .intro-skip {
+    min-height: 44px;
+  }
   .intro-slider .intro-primary {
-    box-shadow: 0 8px 0 color-mix(in srgb, var(--intro-ink) 30%, transparent);
+    grid-area: next;
+    width: 100%;
+    min-width: 0;
+    min-height: 60px;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 8px 8px 22px;
+    border-radius: 22px;
+    font-size: 17px;
+    letter-spacing: -0.2px;
+    box-shadow: 0 6px 0 color-mix(in srgb, var(--intro-ink) 45%, transparent);
     transition:
       transform 0.15s,
       box-shadow 0.15s,
       background-color 300ms ease;
   }
-  .intro-slider .intro-primary:active {
-    transform: translateY(3px);
-    box-shadow: 0 4px 0 color-mix(in srgb, var(--intro-ink) 30%, transparent);
+  .intro-slider .intro-primary > svg {
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    padding: 13px;
+    box-sizing: border-box;
+    border-radius: 16px;
+    background: var(--intro-accent);
+    color: var(--intro-ink);
+    animation: dock-nudge 1.8s ease-in-out infinite;
+  }
+  .intro-slider .intro-primary:not(:disabled):active {
+    transform: translateY(4px) scale(1);
+    box-shadow: 0 2px 0 color-mix(in srgb, var(--intro-ink) 45%, transparent);
   }
 
   /* Focus summary below the timer */
@@ -77,5 +205,23 @@
   }
   .zen-focus-container .zen-btn-primary {
     white-space: nowrap;
+  }
+}
+
+@keyframes dock-nudge {
+  0%,
+  60%,
+  100% {
+    transform: translateX(0);
+  }
+  30% {
+    transform: translateX(3px);
+  }
+}
+
+@media (max-width: 767px) and (prefers-reduced-motion: reduce) {
+  .setup-journey .journey-next > svg,
+  .intro-slider .intro-primary > svg {
+    animation: none;
   }
 }
