@@ -1,0 +1,204 @@
+/*
+ * Expressive motion for the setup questions on phones.
+ * Only animations and decorative layers change. Text, options, the buttons'
+ * actions, and the step order stay the same.
+ */
+@media (max-width: 767px) {
+  /* Poster: a bouncy entrance in the direction of travel. */
+  .setup-journey .journey-poster {
+    animation: poster-enter 1s cubic-bezier(0.2, 0.9, 0.25, 1.15) backwards;
+  }
+  .setup-journey .journey-poster::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(circle, rgba(255, 255, 255, 0.6) 1.6px, transparent 2px);
+    background-size: 28px 28px;
+    opacity: 0.55;
+    mask-image: linear-gradient(to bottom, transparent, #000 35%, #000 70%, transparent);
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 35%, #000 70%, transparent);
+    animation: dot-drift 16s linear infinite;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .setup-journey .journey-art,
+  .setup-journey .journey-story {
+    position: relative;
+    z-index: 1;
+  }
+  .setup-journey .poster-index {
+    z-index: 1;
+    animation: index-pop 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) 0.3s backwards;
+  }
+  .setup-journey .journey-orbit {
+    z-index: 1;
+  }
+  .setup-journey .journey-orbit > svg {
+    animation: orbit-wiggle 3.6s ease-in-out infinite;
+  }
+
+  /* Story text rises in one line after another. */
+  .setup-journey .journey-story > span {
+    animation: rise-in 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.15s backwards;
+  }
+  .setup-journey .journey-story h2 {
+    animation: rise-in 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.28s backwards;
+  }
+  .setup-journey .journey-story > p {
+    animation: rise-in 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.42s backwards;
+  }
+
+  /* Question heading, then the answer blocks, each a little later. */
+  .setup-journey .journey-question-heading > * {
+    animation: rise-in 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.5s backwards;
+  }
+  .setup-journey .journey-question-heading > h1 {
+    animation-delay: 0.58s;
+  }
+  .setup-journey .journey-question-heading > p {
+    animation-delay: 0.66s;
+  }
+  .setup-journey .journey-questions > :not(.journey-question-heading) {
+    animation: rise-in 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.74s backwards;
+  }
+  .setup-journey .journey-questions > :not(.journey-question-heading) + :not(.journey-question-heading) {
+    animation-delay: 0.86s;
+  }
+  .setup-journey .journey-questions > :not(.journey-question-heading) + :not(.journey-question-heading) + :not(.journey-question-heading) {
+    animation-delay: 0.98s;
+  }
+
+  /* Picked cards bounce, and check marks pop in. */
+  .setup-journey .journey-purposes > button.selected,
+  .setup-journey .journey-areas > .area-choice.selected {
+    animation: card-select 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .setup-journey button[aria-pressed="true"] > i > svg {
+    animation: check-pop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+
+  /* Progress dots spring between sizes. */
+  .setup-journey .journey-dots button > i {
+    transition:
+      width 0.5s cubic-bezier(0.34, 1.56, 0.64, 1),
+      background 0.35s,
+      opacity 0.35s;
+  }
+
+  /* A slow light sweep across the enabled Continue button. */
+  .setup-journey .journey-next {
+    position: relative;
+    overflow: hidden;
+  }
+  .setup-journey .journey-next::before {
+    content: "";
+    position: absolute;
+    top: -10%;
+    bottom: -10%;
+    left: -60%;
+    width: 40%;
+    background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.5), transparent);
+    transform: skewX(-20deg);
+    animation: next-shine 3.6s ease-in-out 1s infinite;
+    pointer-events: none;
+  }
+  .setup-journey .journey-next:disabled::before {
+    display: none;
+  }
+}
+
+@keyframes poster-enter {
+  from {
+    opacity: 0;
+    transform: translateX(calc(70px * var(--journey-dir))) rotate(calc(-4deg * var(--journey-dir))) scale(0.9);
+  }
+  60% {
+    opacity: 1;
+    transform: translateX(calc(-6px * var(--journey-dir))) rotate(calc(0.6deg * var(--journey-dir))) scale(1.01);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes index-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes orbit-wiggle {
+  0%,
+  100% {
+    transform: rotate(-12deg);
+  }
+  50% {
+    transform: rotate(12deg);
+  }
+}
+@keyframes dot-drift {
+  to {
+    background-position: 28px 56px;
+  }
+}
+@keyframes card-select {
+  from {
+    transform: scale(0.94);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes check-pop {
+  0% {
+    transform: scale(0) rotate(-40deg);
+  }
+  70% {
+    transform: scale(1.25) rotate(6deg);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+}
+@keyframes next-shine {
+  0%,
+  45%,
+  100% {
+    left: -60%;
+  }
+  90% {
+    left: 130%;
+  }
+}
+
+@media (max-width: 767px) and (prefers-reduced-motion: reduce) {
+  .setup-journey .journey-poster,
+  .setup-journey .journey-poster::before,
+  .setup-journey .poster-index,
+  .setup-journey .journey-orbit > svg,
+  .setup-journey .journey-story > span,
+  .setup-journey .journey-story h2,
+  .setup-journey .journey-story > p,
+  .setup-journey .journey-question-heading > *,
+  .setup-journey .journey-questions > :not(.journey-question-heading),
+  .setup-journey .journey-purposes > button.selected,
+  .setup-journey .journey-areas > .area-choice.selected,
+  .setup-journey button[aria-pressed="true"] > i > svg,
+  .setup-journey .journey-next::before {
+    animation: none;
+  }
+}
