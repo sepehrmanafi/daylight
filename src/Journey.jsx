@@ -25,6 +25,7 @@ import {
 import { useSwipe } from "./useSwipe.js";
 import "./flatControls.css";
 import "./bottomBars.css";
+import "./journeyMotion.css";
 
 const stories = [
   {

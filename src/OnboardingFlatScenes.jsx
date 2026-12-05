@@ -64,6 +64,93 @@ function Person({ x, shirt, left, right, eyesClosed = false, children }) {
   );
 }
 
+const SPARK_RAYS = [0, 45, 90, 135, 180, 225, 270, 315];
+const SPARK_TONES = ["#ffd27a", "#f2b84b", "#ffffff", "#ffd27a"];
+
+function sparkle(cx, cy, s) {
+  return `M${cx} ${cy - s}Q${cx + s * 0.18} ${cy - s * 0.18} ${cx + s} ${cy}Q${cx + s * 0.18} ${cy + s * 0.18} ${cx} ${cy + s}Q${cx - s * 0.18} ${cy + s * 0.18} ${cx - s} ${cy}Q${cx - s * 0.18} ${cy - s * 0.18} ${cx} ${cy - s}Z`;
+}
+
+/* A one-time burst of sparkles when a step arrives. */
+function Burst({ x, y }) {
+  return (
+    <g aria-hidden="true">
+      {SPARK_RAYS.map((angle, i) => (
+        <g key={angle} transform={`translate(${x} ${y}) rotate(${angle})`}>
+          <path
+            d={sparkle(0, -44, 7 + (i % 3) * 2)}
+            fill={SPARK_TONES[i % SPARK_TONES.length]}
+            stroke={INK}
+            strokeWidth="1.5"
+            className="onboard-flat__spark"
+            style={{ "--d": 16 + (i % 4) * 7, "--i": i }}
+          />
+        </g>
+      ))}
+    </g>
+  );
+}
+
+/* A small round companion that hops, blinks, and sways its leaf. */
+function Buddy({ x, y, body, delay = "0s" }) {
+  return (
+    <g aria-hidden="true">
+      <ellipse
+        cx={x}
+        cy={y + 24}
+        rx="15"
+        ry="4.5"
+        fill={INK}
+        opacity=".14"
+        className="onboard-flat__shadow"
+        style={{ "--delay": delay }}
+      />
+      <g className="onboard-flat__hop" style={{ "--delay": delay }}>
+        <path
+          d={`M${x} ${y - 19}Q${x + 2} ${y - 31} ${x + 12} ${y - 30}Q${x + 7} ${y - 20} ${x} ${y - 19}Z`}
+          fill="#7bb27a"
+          stroke={INK}
+          strokeWidth="2.5"
+          strokeLinejoin="round"
+          className="onboard-flat__leaf"
+        />
+        <circle cx={x} cy={y} r="19" fill={body} stroke={INK} strokeWidth="3" />
+        <ellipse cx={x - 7} cy={y - 3} rx="2.8" ry="3.6" fill={INK} className="onboard-flat__blink" />
+        <ellipse cx={x + 7} cy={y - 3} rx="2.8" ry="3.6" fill={INK} className="onboard-flat__blink" />
+        <circle cx={x - 12} cy={y + 5} r="3.2" fill="#fff" opacity=".55" />
+        <circle cx={x + 12} cy={y + 5} r="3.2" fill="#fff" opacity=".55" />
+        <path
+          d={`M${x - 6} ${y + 6}Q${x} ${y + 11} ${x + 6} ${y + 6}`}
+          stroke={INK}
+          strokeWidth="2.5"
+          strokeLinecap="round"
+        />
+      </g>
+    </g>
+  );
+}
+
+/* Two soft rings that pulse outward behind the main figure. */
+function Rings({ x, y }) {
+  return (
+    <g aria-hidden="true">
+      {["0s", "1.6s"].map((delay) => (
+        <circle
+          key={delay}
+          cx={x}
+          cy={y}
+          r="58"
+          fill="none"
+          stroke="#ffffff"
+          strokeWidth="3"
+          className="onboard-flat__ring"
+          style={{ "--delay": delay }}
+        />
+      ))}
+    </g>
+  );
+}
+
 export function FlatStep1() {
   return (
     <div className="onboard-svg-scene scene-1" aria-hidden="true">
@@ -72,6 +159,7 @@ export function FlatStep1() {
           d="M60 90C40 160 30 240 100 270C180 300 280 280 300 190C320 100 260 40 180 40C110 40 80 50 60 90Z"
           fill="#fff3d6"
           opacity=".9"
+          className="onboard-flat__blob"
         />
         <g className="onboard-flat__float">
           <rect x="222" y="48" width="92" height="74" rx="12" fill={PAPER} stroke={INK} strokeWidth="4" />
@@ -80,11 +168,14 @@ export function FlatStep1() {
         </g>
         <path d="M290 150L294 160L304 164L294 168L290 178L286 168L276 164L286 160Z" fill="#e69c24" className="onboard-flat__float onboard-flat__float--late" />
         <circle cx="46" cy="70" r="5" fill="#e69c24" opacity=".7" />
+        <Rings x={120} y={150} />
         <Person x={120} shirt="#f2b84b" left={[118, 196]} right={[200, 188]}>
           <rect x="110" y="156" width="98" height="62" rx="7" fill={PAPER} stroke={INK} strokeWidth="4" />
           <path d="M159 156V218" stroke={INK} strokeWidth="3" />
           <path d="M122 172H150M122 184H146M168 172H196M168 184H190" stroke={INK} strokeWidth="3" strokeLinecap="round" opacity=".3" />
         </Person>
+        <Buddy x={40} y={196} body="#ffb3a1" delay="0s" />
+        <Burst x={120} y={100} />
       </svg>
     </div>
   );
@@ -98,6 +189,7 @@ export function FlatStep2() {
           d="M70 80C110 40 250 40 292 96C326 142 316 232 262 268C200 304 110 296 70 236C40 190 36 118 70 80Z"
           fill="#f7d7e5"
           opacity=".9"
+          className="onboard-flat__blob"
         />
         <g className="onboard-flat__float">
           <rect x="182" y="46" width="132" height="176" rx="14" fill={PAPER} stroke={INK} strokeWidth="5" />
@@ -113,7 +205,10 @@ export function FlatStep2() {
           <rect x="34" y="48" width="78" height="30" rx="15" fill="#f2b84b" stroke={INK} strokeWidth="3" />
           <path d="M50 63H96" stroke={INK} strokeWidth="5" strokeLinecap="round" opacity=".45" />
         </g>
+        <Rings x={96} y={130} />
         <Person x={96} shirt="#7d8fd6" left={[116, 200]} right={[190, 118]} />
+        <Buddy x={30} y={196} body="#9ed0e8" delay="-1.1s" />
+        <Burst x={96} y={96} />
       </svg>
     </div>
   );
@@ -127,6 +222,7 @@ export function FlatStep3() {
           d="M90 96C120 50 230 46 280 90C322 128 306 214 252 254C194 296 102 282 72 224C48 178 60 124 90 96Z"
           fill="#e4dcf5"
           opacity=".95"
+          className="onboard-flat__blob"
         />
         <g className="onboard-flat__float">
           <circle cx="170" cy="108" r="62" fill="none" stroke="#ffffff" strokeWidth="3" opacity=".7" />
@@ -134,7 +230,11 @@ export function FlatStep3() {
         </g>
         <circle cx="62" cy="70" r="18" fill={SUN} className="onboard-flat__float" />
         <path d="M250 268C262 258 280 258 292 268" stroke={INK} strokeWidth="5" strokeLinecap="round" opacity=".2" />
+        <Rings x={170} y={150} />
         <Person x={170} shirt="#8fb7e8" left={[112, 178]} right={[228, 178]} eyesClosed />
+        <Buddy x={40} y={196} body="#b8e0a8" delay="-0.6s" />
+        <Buddy x={300} y={196} body="#ffb3a1" delay="-1.5s" />
+        <Burst x={170} y={100} />
       </svg>
     </div>
   );
@@ -151,11 +251,14 @@ export function FlatStep4() {
           <circle cx="282" cy="236" r="14" fill="#7bb27a" stroke={INK} strokeWidth="3" />
           <circle cx="300" cy="232" r="11" fill="#7bb27a" stroke={INK} strokeWidth="3" />
         </g>
+        <Rings x={130} y={150} />
         <Person x={130} shirt="#e8866b" left={[106, 194]} right={[168, 186]}>
           <rect x="98" y="170" width="76" height="50" rx="8" fill={INK} />
           <rect x="104" y="176" width="64" height="38" rx="4" fill="#cfe9ff" />
           <path d="M112 200L128 188L142 194L158 180" stroke={INK} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
         </Person>
+        <Buddy x={40} y={196} body="#9ed0e8" delay="-0.9s" />
+        <Burst x={130} y={100} />
       </svg>
     </div>
   );
