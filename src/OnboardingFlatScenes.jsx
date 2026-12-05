@@ -263,3 +263,143 @@ export function FlatStep4() {
     </div>
   );
 }
+
+/* Theme-specific top scenes for the palette step (phone widths only). */
+const SUN_RAYS = [0, 45, 90, 135, 180, 225, 270, 315];
+
+function ThemeFlower({ x, y, r = 16, petal = "#f7a8cf", delay = "0s" }) {
+  return (
+    <g className="theme-bloom" style={{ "--delay": delay }} aria-hidden="true">
+      {[0, 72, 144, 216, 288].map((a) => (
+        <ellipse
+          key={a}
+          cx={x}
+          cy={y - r * 0.62}
+          rx={r * 0.5}
+          ry={r * 0.62}
+          fill={petal}
+          stroke={INK}
+          strokeWidth="2.5"
+          transform={`rotate(${a} ${x} ${y})`}
+        />
+      ))}
+      <circle cx={x} cy={y} r={r * 0.34} fill="#ffd27a" stroke={INK} strokeWidth="2.5" />
+    </g>
+  );
+}
+
+function ThemePetal({ x, delay, color }) {
+  return (
+    <ellipse
+      cx={x}
+      cy="-12"
+      rx="5"
+      ry="9"
+      fill={color}
+      stroke={INK}
+      strokeWidth="1.5"
+      className="theme-fall"
+      style={{ "--delay": delay }}
+    />
+  );
+}
+
+function SunshineScene() {
+  return (
+    <>
+      <path
+        d="M60 90C40 160 30 240 100 270C180 300 280 280 300 190C320 100 260 40 180 40C110 40 80 50 60 90Z"
+        fill="#fff0c2"
+        className="onboard-flat__blob"
+      />
+      <g className="theme-spin">
+        {SUN_RAYS.map((a) => (
+          <rect
+            key={a}
+            x="246"
+            y="34"
+            width="8"
+            height="22"
+            rx="4"
+            fill="#ffc94d"
+            stroke={INK}
+            strokeWidth="2.5"
+            transform={`rotate(${a} 250 96)`}
+          />
+        ))}
+      </g>
+      <circle cx="250" cy="96" r="30" fill="#ffd27a" stroke={INK} strokeWidth="4" className="onboard-flat__float" />
+      <path d="M0 292C60 246 120 248 180 290L180 320L0 320Z" fill="#e7c25a" opacity=".85" />
+      <Rings x={120} y={150} />
+      <Person x={120} shirt="#f2b84b" left={[100, 196]} right={[186, 118]} />
+      <Buddy x={36} y={196} body="#ffb3a1" delay="0s" />
+      <Buddy x={300} y={206} body="#9ed0e8" delay="-1.1s" />
+      <Burst x={120} y={100} />
+    </>
+  );
+}
+
+function BlossomScene() {
+  return (
+    <>
+      <path
+        d="M70 80C110 40 250 40 292 96C326 142 316 232 262 268C200 304 110 296 70 236C40 190 36 118 70 80Z"
+        fill="#fbd3e6"
+        className="onboard-flat__blob"
+      />
+      <ThemeFlower x={60} y={80} r={18} petal="#f6a6cc" delay="0s" />
+      <ThemeFlower x={286} y={206} r={22} petal="#ffc2dd" delay="-1s" />
+      <ThemeFlower x={270} y={70} r={12} petal="#ffffff" delay="-2s" />
+      {[40, 110, 190, 260].map((x, i) => (
+        <ThemePetal key={x} x={x} delay={`${-i * 1.2}s`} color="#f7a8cf" />
+      ))}
+      <Rings x={96} y={130} />
+      <Person x={96} shirt="#c9559a" left={[76, 196]} right={[164, 186]} />
+      <Buddy x={40} y={236} body="#b8e0a8" delay="-0.5s" />
+      <Buddy x={160} y={250} body="#ffd27a" delay="-1.4s" />
+      <Burst x={96} y={96} />
+    </>
+  );
+}
+
+function SageScene() {
+  return (
+    <>
+      <path
+        d="M90 96C120 50 230 46 280 90C322 128 306 214 252 254C194 296 102 282 72 224C48 178 60 124 90 96Z"
+        fill="#dcecd0"
+        className="onboard-flat__blob"
+      />
+      <path d="M0 300C70 258 130 262 190 300L190 320L0 320Z" fill="#b8d8b0" opacity=".9" />
+      <g className="onboard-flat__float">
+        <path
+          d="M236 250L300 250L292 292L244 292Z"
+          fill="#d9946f"
+          stroke={INK}
+          strokeWidth="4"
+          strokeLinejoin="round"
+        />
+        <path d="M268 250C250 230 242 204 254 186C266 204 272 226 268 250Z" fill="#7bb27a" stroke={INK} strokeWidth="3" className="onboard-flat__leaf" />
+        <path d="M268 250C286 226 300 208 300 186C284 194 274 220 268 250Z" fill="#8fc78a" stroke={INK} strokeWidth="3" className="onboard-flat__leaf" style={{ animationDelay: "-1s" }} />
+        <path d="M268 250C262 220 270 196 286 184C290 204 282 232 268 250Z" fill="#a6d59b" stroke={INK} strokeWidth="3" className="onboard-flat__leaf" style={{ animationDelay: "-0.5s" }} />
+      </g>
+      <Rings x={150} y={150} />
+      <Person x={150} shirt="#8fb7e8" left={[124, 200]} right={[178, 200]} />
+      <Buddy x={40} y={214} body="#ffd27a" delay="0s" />
+      <Buddy x={206} y={262} body="#ffb3a1" delay="-1.2s" />
+      <Burst x={150} y={100} />
+    </>
+  );
+}
+
+export function FlatThemeScene({ theme }) {
+  const scene =
+    theme === "blossom" ? <BlossomScene /> : theme === "sage" ? <SageScene /> : <SunshineScene />;
+  return (
+    <div className={`onboard-svg-scene scene-theme scene-${theme}`} aria-hidden="true">
+      <svg viewBox="0 0 340 320" fill="none" xmlns="http://www.w3.org/2000/svg">
+        {scene}
+      </svg>
+    </div>
+  );
+}

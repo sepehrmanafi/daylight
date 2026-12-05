@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { FlatStep1, FlatStep2, FlatStep3, FlatStep4 } from "./OnboardingFlatScenes.jsx";
+import { FlatStep1, FlatStep2, FlatStep3, FlatStep4, FlatThemeScene } from "./OnboardingFlatScenes.jsx";
 
 // Original SVG vector characters inspired by modern editorial storybooks
 // Features warm pastel palettes (warm sunshine gold, soft blush pink, gentle sky lavender)
@@ -287,4 +287,9 @@ export function IllustrationStep3() {
 
 export function IllustrationStep4() {
   return useMobileScene() ? <FlatStep4 /> : <IllustrationStep4Desktop />;
+}
+
+/* Palette step: the top scene follows the chosen theme on phones. */
+export function IllustrationThemeStep4({ theme }) {
+  return useMobileScene() ? <FlatThemeScene theme={theme} /> : <IllustrationStep4Desktop />;
 }
