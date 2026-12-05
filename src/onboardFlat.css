@@ -245,3 +245,44 @@
     animation: none;
   }
 }
+
+/* Midnight scene motion (phone widths only). */
+@media (max-width: 767px) {
+  .mid-twinkle {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: mid-twinkle 2.4s ease-in-out infinite;
+    animation-delay: var(--delay, 0s);
+  }
+  .mid-moon {
+    transform-box: fill-box;
+    transform-origin: 50% 80%;
+    animation: mid-sway 6s ease-in-out infinite;
+  }
+}
+@keyframes mid-twinkle {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.7);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+@keyframes mid-sway {
+  0%,
+  100% {
+    transform: rotate(-7deg);
+  }
+  50% {
+    transform: rotate(7deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mid-twinkle,
+  .mid-moon {
+    animation: none;
+  }
+}

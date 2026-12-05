@@ -205,17 +205,23 @@ export default function SetupJourney({
               ) : step === 2 ? (
                 <IllustrationStep3 />
               ) : step === 3 && p.theme === "midnight" ? (
-                <div
-                  className="night-illustration"
-                  aria-label="A quiet moonlit sky"
-                >
-                  <Moon size={115} strokeWidth={0.9} />
-                  <i />
-                  <i />
-                  <i />
-                  <i />
-                  <span>A little calm. A softer glow.</span>
-                </div>
+                <>
+                  <div className="midnight-flat-scene">
+                    <IllustrationThemeStep4 key={p.theme} theme={p.theme} />
+                    <span>A little calm. A softer glow.</span>
+                  </div>
+                  <div
+                    className="night-illustration"
+                    aria-label="A quiet moonlit sky"
+                  >
+                    <Moon size={115} strokeWidth={0.9} />
+                    <i />
+                    <i />
+                    <i />
+                    <i />
+                    <span>A little calm. A softer glow.</span>
+                  </div>
+                </>
               ) : step === 3 ? (
                 <IllustrationThemeStep4 key={p.theme} theme={p.theme} />
               ) : (

@@ -392,9 +392,47 @@ function SageScene() {
   );
 }
 
+
+function MidnightScene() {
+  const stars = [
+    [48, 62, 9, 0], [96, 34, 6, -0.8], [262, 46, 8, -1.6], [300, 118, 6, -0.4],
+    [36, 150, 5, -1.2], [228, 262, 6, -2], [292, 196, 5, -1.0], [188, 26, 5, -2.6],
+  ];
+  return (
+    <>
+      <path
+        d="M60 90C40 160 30 240 100 270C180 300 280 280 300 190C320 100 260 40 180 40C110 40 80 50 60 90Z"
+        fill="#4b4586"
+        className="onboard-flat__blob"
+      />
+      {stars.map(([x, y, s, d], i) => (
+        <path
+          key={i}
+          d={sparkle(x, y, s)}
+          fill="#fff6d8"
+          className="mid-twinkle"
+          style={{ "--delay": `${d}s` }}
+        />
+      ))}
+      <g className="mid-moon">
+        <mask id="midnight-moon-mask">
+          <rect x="0" y="0" width="340" height="320" fill="#fff" />
+          <circle cx="252" cy="96" r="50" fill="#000" />
+        </mask>
+        <circle cx="222" cy="118" r="60" fill="#f4e7b5" mask="url(#midnight-moon-mask)" />
+      </g>
+      <Rings x={120} y={150} />
+      <Person x={120} shirt="#9a8fe0" left={[100, 196]} right={[150, 196]} eyesClosed />
+      <Buddy x={40} y={206} body="#ffe9a8" delay="0s" />
+      <Buddy x={296} y={222} body="#b9b3f2" delay="-1.2s" />
+      <Burst x={120} y={100} />
+    </>
+  );
+}
+
 export function FlatThemeScene({ theme }) {
   const scene =
-    theme === "blossom" ? <BlossomScene /> : theme === "sage" ? <SageScene /> : <SunshineScene />;
+    theme === "blossom" ? <BlossomScene /> : theme === "sage" ? <SageScene /> : theme === "midnight" ? <MidnightScene /> : <SunshineScene />;
   return (
     <div className={`onboard-svg-scene scene-theme scene-${theme}`} aria-hidden="true">
       <svg viewBox="0 0 340 320" fill="none" xmlns="http://www.w3.org/2000/svg">
