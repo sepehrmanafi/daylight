@@ -21,11 +21,13 @@ import {
   IllustrationStep2,
   IllustrationStep3,
   IllustrationStep4,
+  IllustrationThemeStep4,
 } from "./OnboardingIllustrations.jsx";
 import { useSwipe } from "./useSwipe.js";
 import "./flatControls.css";
 import "./bottomBars.css";
 import "./journeyMotion.css";
+import "./journeyRefresh.css";
 
 const stories = [
   {
@@ -139,6 +141,17 @@ export default function SetupJourney({
         "--journey-dir": direction,
       }}
     >
+      {step === 3 && (
+        <div
+          key={p.theme}
+          className="journey-wash"
+          aria-hidden="true"
+          style={{
+            "--wash": themes[p.theme].tokens.hero,
+            "--wash-soft": themes[p.theme].tokens.cardA,
+          }}
+        />
+      )}
       <header className="journey-header">
         <div className="journey-brand">
           <Sun size={24} />
@@ -203,6 +216,8 @@ export default function SetupJourney({
                   <i />
                   <span>A little calm. A softer glow.</span>
                 </div>
+              ) : step === 3 ? (
+                <IllustrationThemeStep4 key={p.theme} theme={p.theme} />
               ) : (
                 <IllustrationStep4 />
               )}

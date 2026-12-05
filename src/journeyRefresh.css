@@ -1,0 +1,573 @@
+/*
+ * Phone-only refresh for the setup questions.
+ * - A colored band across the top follows the chosen theme on the palette step.
+ * - The middle controls (options, fields, sliders, chips, checkbox) get a sticker-style look.
+ * Text, options, layout order, and what each control does stay the same.
+ */
+.journey-wash {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .setup-journey {
+    --c-ink: var(--ui-text, #2b3027);
+    --c-card: var(--ui-surface, #fffdf6);
+    --c-line: var(--ui-line, #d6cdb5);
+    --c-accent: var(--ui-strong, #364530);
+    --c-sel: var(--ui-selected, #f4d46d);
+    --c-btn: var(--ui-button, #30382b);
+    --c-btn-ink: var(--ui-buttonInk, #fffdf5);
+    --c-muted: var(--ui-muted, #66705b);
+    position: relative;
+    isolation: isolate;
+  }
+  .setup-journey > .journey-header,
+  .setup-journey > .journey-stage {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Top band: opens with a circular reveal every time the theme changes. */
+  .setup-journey .journey-wash {
+    display: block;
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 372px;
+    background: var(--wash);
+    border-radius: 0 0 36px 36px;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 0;
+    animation: wash-reveal 1s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .setup-journey .journey-wash::before,
+  .setup-journey .journey-wash::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+    background: var(--wash-soft);
+    opacity: 0.55;
+  }
+  .setup-journey .journey-wash::before {
+    width: 240px;
+    height: 240px;
+    right: -96px;
+    top: -84px;
+    animation: wash-orb 9s ease-in-out infinite;
+  }
+  .setup-journey .journey-wash::after {
+    width: 150px;
+    height: 150px;
+    left: -66px;
+    bottom: -58px;
+    opacity: 0.35;
+    animation: wash-orb 11s ease-in-out infinite reverse;
+  }
+  .setup-journey.is-palette-step {
+    background: var(--ui-bg, #fff9ed);
+  }
+
+  /* Option cards (step 1): chunky stickers with a colored icon badge. */
+  .setup-journey .journey-purposes {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 6px;
+  }
+  .setup-journey .journey-purposes > button {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    min-height: 66px;
+    padding: 10px 16px 10px 10px;
+    background: var(--c-card);
+    border: 2.5px solid var(--c-line);
+    border-radius: 24px;
+    box-shadow: 0 5px 0 var(--c-line);
+    color: var(--c-ink);
+    font-size: 16px;
+    font-weight: 650;
+    text-align: left;
+    transition:
+      transform 0.15s,
+      box-shadow 0.15s,
+      background 0.25s,
+      border-color 0.25s;
+  }
+  .setup-journey .journey-purposes > button > svg {
+    flex-shrink: 0;
+    width: 46px;
+    height: 46px;
+    padding: 12px;
+    box-sizing: border-box;
+    border-radius: 18px;
+    background: color-mix(in srgb, var(--c-sel) 60%, var(--c-card));
+    color: var(--c-accent);
+  }
+  .setup-journey .journey-purposes > button > span {
+    flex: 1;
+    min-width: 0;
+  }
+  .setup-journey .journey-purposes > button > i {
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    margin-left: auto;
+    border: 2.5px solid var(--c-line);
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-style: normal;
+    background: var(--c-card);
+    color: #fff;
+  }
+  .setup-journey .journey-purposes > button.selected {
+    background: color-mix(in srgb, var(--c-sel) 42%, var(--c-card));
+    border-color: var(--c-accent);
+    box-shadow: 0 5px 0 var(--c-accent);
+  }
+  .setup-journey .journey-purposes > button.selected > i {
+    background: var(--c-accent);
+    border-color: var(--c-accent);
+  }
+  .setup-journey .journey-purposes > button:active,
+  .setup-journey .journey-areas .area-choice:active,
+  .setup-journey .journey-routine > button:active,
+  .setup-journey .journey-choice-row > button:active {
+    transform: translateY(3px) scale(0.98);
+    box-shadow: 0 2px 0 var(--c-line);
+  }
+
+  /* Name field (step 1). */
+  .setup-journey .journey-field label {
+    display: block;
+    margin-bottom: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--c-ink);
+  }
+  .setup-journey .journey-field input {
+    width: 100%;
+    height: 60px;
+    padding: 0 20px;
+    background: var(--c-card);
+    border: 2.5px solid var(--c-line);
+    border-radius: 22px;
+    box-shadow: 0 5px 0 var(--c-line);
+    color: var(--c-ink);
+    font-size: 17px;
+    font-weight: 550;
+    outline: none;
+    transition:
+      border-color 0.2s,
+      box-shadow 0.2s,
+      transform 0.15s;
+  }
+  .setup-journey .journey-field input:focus {
+    border-color: var(--c-accent);
+    box-shadow: 0 5px 0 var(--c-accent);
+    transform: translateY(-1px);
+  }
+
+  /* Area cards (step 2): a two-column grid with a playful tilt when picked. */
+  .setup-journey .journey-areas {
+    gap: 14px;
+  }
+  .setup-journey .journey-areas .area-choice {
+    min-height: 150px;
+    padding: 18px 16px;
+    gap: 10px;
+    background: var(--c-card);
+    border: 2.5px solid var(--c-line);
+    border-radius: 26px;
+    box-shadow: 0 5px 0 var(--c-line);
+    transition:
+      transform 0.15s,
+      box-shadow 0.15s,
+      background 0.25s,
+      border-color 0.25s;
+  }
+  .setup-journey .journey-areas .area-choice > svg {
+    width: 48px;
+    height: 48px;
+    padding: 12px;
+    box-sizing: border-box;
+    border-radius: 18px;
+    background: color-mix(in srgb, var(--c-sel) 55%, var(--c-card));
+    color: var(--c-accent);
+  }
+  .setup-journey .journey-areas .area-choice > b {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--c-ink);
+  }
+  .setup-journey .journey-areas .area-choice > small {
+    font-size: 11px;
+    line-height: 1.45;
+    color: var(--c-muted);
+  }
+  .setup-journey .journey-areas .area-choice > i {
+    top: 14px;
+    right: 14px;
+    width: 26px;
+    height: 26px;
+    border: 2.5px solid var(--c-line);
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--c-card);
+    color: #fff;
+  }
+  .setup-journey .journey-areas .area-choice.selected {
+    background: color-mix(in srgb, var(--c-sel) 40%, var(--c-card));
+    border-color: var(--c-accent);
+    box-shadow: 0 5px 0 var(--c-accent);
+  }
+  .setup-journey .journey-areas .area-choice.selected > i {
+    background: var(--c-accent);
+    border-color: var(--c-accent);
+  }
+  .setup-journey .journey-areas .area-choice:nth-child(odd).selected {
+    transform: rotate(-1.2deg);
+  }
+  .setup-journey .journey-areas .area-choice:nth-child(even).selected {
+    transform: rotate(1.2deg);
+  }
+
+  /* Goal slider and its choice cards (step 3). */
+  .setup-journey .interactive-slider-wrapper {
+    margin: 0 0 16px;
+    padding: 18px;
+    background: var(--c-card);
+    border: 2.5px solid var(--c-line);
+    border-radius: 26px;
+    box-shadow: 0 5px 0 var(--c-line);
+  }
+  .setup-journey .interactive-slider-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--c-ink);
+  }
+  .setup-journey .interactive-slider-current strong {
+    font-size: 34px;
+    line-height: 1;
+    color: var(--c-ink);
+  }
+  .setup-journey .interactive-slider-current small {
+    color: var(--c-muted);
+  }
+  .setup-journey .interactive-slider-badge {
+    padding: 5px 11px;
+    background: var(--c-sel);
+    border-radius: 999px;
+    color: var(--c-ink);
+  }
+  .setup-journey .interactive-slider-track-container {
+    height: 42px;
+    margin: 10px 0 16px;
+  }
+  .setup-journey .interactive-slider-fill {
+    height: 14px;
+    background: var(--c-accent);
+    border-radius: 999px;
+  }
+  .setup-journey .interactive-slider-ticks {
+    display: none;
+  }
+  .setup-journey .interactive-slider-input {
+    height: 42px;
+  }
+  .setup-journey .interactive-slider-input::-webkit-slider-runnable-track {
+    height: 14px;
+    background: var(--c-line);
+    border-radius: 999px;
+  }
+  .setup-journey .interactive-slider-input::-moz-range-track {
+    height: 14px;
+    background: var(--c-line);
+    border-radius: 999px;
+  }
+  .setup-journey .interactive-slider-input::-webkit-slider-thumb {
+    width: 34px;
+    height: 34px;
+    margin-top: -10px;
+    background: var(--c-card);
+    border: 3px solid var(--c-accent);
+    box-shadow: 0 4px 0 var(--c-accent);
+  }
+  .setup-journey .interactive-slider-input::-moz-range-thumb {
+    width: 34px;
+    height: 34px;
+    background: var(--c-card);
+    border: 3px solid var(--c-accent);
+    box-shadow: 0 4px 0 var(--c-accent);
+  }
+  .setup-journey .interactive-choice-cards {
+    gap: 10px;
+  }
+  .setup-journey .interactive-choice-cards > button {
+    padding: 14px 6px;
+    background: var(--c-card);
+    border: 2.5px solid var(--c-line);
+    border-radius: 22px;
+    box-shadow: 0 4px 0 var(--c-line);
+    color: var(--c-ink);
+    transition:
+      transform 0.15s,
+      box-shadow 0.15s,
+      background 0.25s;
+  }
+  .setup-journey .interactive-choice-cards > button strong {
+    font-size: 24px;
+    color: inherit;
+  }
+  .setup-journey .interactive-choice-cards > button > span {
+    color: var(--c-muted);
+  }
+  .setup-journey .interactive-choice-cards > button.selected {
+    background: var(--c-btn);
+    border-color: var(--c-btn);
+    color: var(--c-btn-ink);
+    box-shadow: 0 4px 0 color-mix(in srgb, var(--c-btn) 55%, #000);
+  }
+  .setup-journey .interactive-choice-cards > button.selected > span {
+    color: var(--c-btn-ink);
+    opacity: 0.85;
+  }
+
+  /* Routine pills (step 3). */
+  .setup-journey .journey-routine {
+    gap: 8px;
+  }
+  .setup-journey .journey-routine > button {
+    min-height: 46px;
+    padding: 10px 16px;
+    background: var(--c-card);
+    border: 2.5px solid var(--c-line);
+    border-radius: 999px;
+    box-shadow: 0 4px 0 var(--c-line);
+    color: var(--c-ink);
+    font-size: 14px;
+    font-weight: 650;
+    transition:
+      transform 0.15s,
+      box-shadow 0.15s,
+      background 0.25s;
+  }
+  .setup-journey .journey-routine > button.selected {
+    background: var(--c-btn);
+    border-color: var(--c-btn);
+    color: var(--c-btn-ink);
+    box-shadow: 0 4px 0 color-mix(in srgb, var(--c-btn) 55%, #000);
+  }
+
+  /* Palette cards (step 4): bigger swatches and a clear selected state. */
+  .setup-journey .journey-palettes {
+    gap: 12px;
+  }
+  .setup-journey .journey-palettes > button {
+    padding: 12px 8px;
+    border-width: 2.5px;
+    border-radius: 24px;
+  }
+  .setup-journey .journey-palettes > button > i {
+    width: 56px;
+    height: 56px;
+    box-shadow: 0 4px 0 rgba(0, 0, 0, 0.1);
+  }
+  .setup-journey .journey-palettes > button.selected {
+    border-color: var(--c-accent);
+    background: color-mix(in srgb, var(--c-sel) 36%, var(--c-card));
+    box-shadow: 0 5px 0 var(--c-accent);
+  }
+
+  /* Recap as chips, and the inspiration checkbox as a card. */
+  .setup-journey .journey-recap {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 0;
+    margin-top: 18px;
+    background: none;
+    border-radius: 0;
+  }
+  .setup-journey .journey-recap > span {
+    padding: 9px 13px;
+    background: var(--c-card);
+    border: 2.5px solid var(--c-line);
+    border-radius: 999px;
+    box-shadow: 0 3px 0 var(--c-line);
+    font-size: 12px;
+    color: var(--c-ink);
+  }
+  .setup-journey .journey-recap svg {
+    margin-right: 0;
+    color: var(--c-accent);
+  }
+  .setup-journey .journey-questions > .journey-examples {
+    align-items: flex-start;
+    margin-top: 18px;
+    padding: 16px;
+    background: var(--c-card);
+    border: 2.5px solid var(--c-line);
+    border-radius: 24px;
+    box-shadow: 0 5px 0 var(--c-line);
+  }
+  .setup-journey .journey-examples input[type="checkbox"] {
+    -webkit-appearance: none;
+    appearance: none;
+    position: relative;
+    width: 30px;
+    height: 30px;
+    margin: 0;
+    border: 2.5px solid var(--c-accent);
+    border-radius: 10px;
+    background: var(--c-card);
+    cursor: pointer;
+    transition:
+      background 0.2s,
+      transform 0.2s;
+  }
+  .setup-journey .journey-examples input[type="checkbox"]::after {
+    content: "";
+    position: absolute;
+    left: 8px;
+    top: 2px;
+    width: 8px;
+    height: 15px;
+    border: solid var(--c-btn-ink);
+    border-width: 0 3px 3px 0;
+    transform: rotate(45deg) scale(0);
+    transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .setup-journey .journey-examples input[type="checkbox"]:checked {
+    background: var(--c-accent);
+  }
+  .setup-journey .journey-examples input[type="checkbox"]:checked::after {
+    transform: rotate(45deg) scale(1);
+  }
+  .setup-journey .journey-examples input[type="checkbox"]:active {
+    transform: scale(0.9);
+  }
+
+  /* Entrance for the option sets, one after another. */
+  .setup-journey .journey-purposes > button,
+  .setup-journey .journey-areas > .area-choice,
+  .setup-journey .journey-routine > button,
+  .setup-journey .interactive-choice-cards > button {
+    animation: item-in 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+    animation-delay: calc(var(--n, 0) * 80ms + 0.9s);
+  }
+  .setup-journey .journey-purposes > :nth-child(2),
+  .setup-journey .journey-areas > :nth-child(2),
+  .setup-journey .journey-routine > :nth-child(2),
+  .setup-journey .interactive-choice-cards > :nth-child(2) {
+    --n: 1;
+  }
+  .setup-journey .journey-purposes > :nth-child(3),
+  .setup-journey .journey-areas > :nth-child(3),
+  .setup-journey .journey-routine > :nth-child(3),
+  .setup-journey .interactive-choice-cards > :nth-child(3) {
+    --n: 2;
+  }
+  .setup-journey .journey-areas > :nth-child(4),
+  .setup-journey .journey-routine > :nth-child(4) {
+    --n: 3;
+  }
+  .setup-journey .journey-areas > :nth-child(5),
+  .setup-journey .journey-areas > :nth-child(6) {
+    --n: 4;
+  }
+
+  /* Selection: a bounce plus an expanding ring. */
+  .setup-journey .journey-purposes > button.selected,
+  .setup-journey .journey-areas > .area-choice.selected,
+  .setup-journey .journey-routine > button.selected,
+  .setup-journey .interactive-choice-cards > button.selected,
+  .setup-journey .journey-palettes > button.selected {
+    animation: pick-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .setup-journey .journey-purposes > button.selected::after,
+  .setup-journey .journey-areas > .area-choice.selected::after {
+    content: "";
+    position: absolute;
+    inset: -6px;
+    border: 3px solid var(--c-accent);
+    border-radius: inherit;
+    opacity: 0;
+    pointer-events: none;
+    animation: ring-out 0.7s ease-out;
+  }
+}
+
+@keyframes wash-reveal {
+  from {
+    clip-path: circle(0% at 50% 0%);
+  }
+  to {
+    clip-path: circle(150% at 50% 0%);
+  }
+}
+@keyframes wash-orb {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(-10px, 12px) scale(1.06);
+  }
+}
+@keyframes item-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes pick-pop {
+  0% {
+    transform: scale(0.9);
+  }
+  60% {
+    transform: scale(1.05);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes ring-out {
+  from {
+    opacity: 0.85;
+    transform: scale(0.92);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.14);
+  }
+}
+
+@media (max-width: 767px) and (prefers-reduced-motion: reduce) {
+  .setup-journey .journey-wash,
+  .setup-journey .journey-wash::before,
+  .setup-journey .journey-wash::after,
+  .setup-journey .journey-purposes > button,
+  .setup-journey .journey-areas > .area-choice,
+  .setup-journey .journey-routine > button,
+  .setup-journey .interactive-choice-cards > button,
+  .setup-journey .journey-purposes > button.selected,
+  .setup-journey .journey-areas > .area-choice.selected,
+  .setup-journey .journey-routine > button.selected,
+  .setup-journey .interactive-choice-cards > button.selected,
+  .setup-journey .journey-palettes > button.selected,
+  .setup-journey .journey-purposes > button.selected::after,
+  .setup-journey .journey-areas > .area-choice.selected::after {
+    animation: none;
+  }
+}
