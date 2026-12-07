@@ -86,7 +86,7 @@
 @keyframes scene-rise {
   from {
     opacity: 0;
-    transform: translateY(26px) scale(0.92) rotate(-2deg);
+    transform: translateY(18px);
   }
   to {
     opacity: 1;
