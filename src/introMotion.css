@@ -1,0 +1,147 @@
+/*
+ * Phone motion for the welcome slides and the setup questionnaire.
+ * Bolder than the desktop version: title words rise one by one, the art
+ * springs in, the active dot stretches, and a spark burst reacts to each
+ * change. Phone widths only; reduced-motion users get the calm version.
+ */
+
+@media (max-width: 767px) {
+  .intro-slider .intro-word {
+    display: inline-block;
+    animation: introWordRise 0.95s cubic-bezier(0.2, 0.9, 0.25, 1.25) both;
+    animation-delay: calc(var(--i, 0) * 80ms + 220ms);
+  }
+  /* "backwards" keeps the drag-parallax inline transform working after the
+     entrance ends. */
+  .intro-slider .intro-slide-art {
+    animation: introArtSpring 1.15s cubic-bezier(0.3, 1.35, 0.5, 1) backwards;
+  }
+  .intro-slider .intro-dots button i {
+    transition:
+      width 0.55s cubic-bezier(0.3, 1.6, 0.5, 1),
+      background-color 0.3s ease;
+  }
+  .intro-slider .intro-dots button.is-active i {
+    animation: introDotStretch 0.8s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+  }
+
+  /* Questionnaire: burst lives inside the poster art. */
+  .journey-art {
+    overflow: visible;
+  }
+  .journey-slide .journey-art .midnight-flat-scene,
+  .journey-slide .journey-art > svg {
+    animation: journeyArtSpring 1.1s cubic-bezier(0.3, 1.35, 0.5, 1) backwards;
+  }
+}
+
+.spark-burst {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  z-index: 3;
+}
+@media (min-width: 768px) {
+  .spark-burst {
+    display: none;
+  }
+}
+.spark-burst i {
+  position: absolute;
+  left: -4px;
+  top: -4px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--c, #f6c86a);
+  box-shadow: 0 0 10px var(--c, #f6c86a);
+  opacity: 0;
+  animation: sparkFly 1.5s cubic-bezier(0.15, 0.8, 0.3, 1) var(--delay, 0ms) both;
+}
+.spark-burst i.spark-burst__bar {
+  width: 6px;
+  height: 18px;
+  left: -3px;
+  top: -9px;
+  border-radius: 999px;
+}
+
+@keyframes introWordRise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 0.6em, 0) rotate(4deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes introArtSpring {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 24px, 0) scale(0.82) rotate(-4deg);
+  }
+  55% {
+    opacity: 1;
+    transform: translate3d(0, -6px, 0) scale(1.04) rotate(1deg);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes introDotStretch {
+  0% {
+    transform: scaleX(0.4);
+  }
+  60% {
+    transform: scaleX(1.15);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+@keyframes journeyArtSpring {
+  0% {
+    opacity: 0;
+    transform: scale(0.9) translate3d(0, 14px, 0);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.02);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes sparkFly {
+  0% {
+    opacity: 0;
+    transform: rotate(var(--a)) translate3d(0, 0, 0) scale(0.2);
+  }
+  20% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--a)) translate3d(0, calc(var(--d) * -1), 0) scale(0.6);
+  }
+}
+
+@media (max-width: 767px) and (prefers-reduced-motion: reduce) {
+  .intro-slider .intro-word,
+  .intro-slider .intro-slide-art,
+  .intro-slider .intro-dots button.is-active i,
+  .journey-slide .journey-art .midnight-flat-scene,
+  .journey-slide .journey-art > svg,
+  .spark-burst i {
+    animation: none !important;
+  }
+}
