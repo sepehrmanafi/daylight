@@ -149,3 +149,30 @@
     animation: none !important;
   }
 }
+
+/* Theme change (phones only). The previous art and top band stay underneath as
+   a still picture while the new ones fade and reveal over them, so the top never
+   goes blank. Desktop never shows these layers. */
+.theme-art-leaving {
+  display: none;
+}
+@media (max-width: 767px) {
+  .setup-journey .theme-art-leaving {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+  .setup-journey .theme-art-leaving,
+  .setup-journey .theme-art-leaving * {
+    animation: none !important;
+  }
+  .setup-journey .journey-art > .onboard-svg-scene {
+    position: relative;
+    z-index: 1;
+  }
+  .setup-journey .journey-wash.is-leaving {
+    animation: none;
+  }
+}
