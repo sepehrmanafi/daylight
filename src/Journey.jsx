@@ -1,4 +1,4 @@
-import React, { useRef, useState, useEffect } from "react";
+import React, { useRef, useState, useEffect, useLayoutEffect } from "react";
 import {
   Sun,
   Moon,
@@ -97,6 +97,18 @@ export default function SetupJourney({
   const [furthest, setFurthest] = useState(0);
   const heading = useRef(null);
 
+  // When the theme changes, keep the previous art and band underneath until the
+  // new ones cover them (phones). This avoids a blank moment at the top.
+  const [leaving, setLeaving] = useState(null);
+  const shownTheme = useRef(initialProfile.theme);
+  useLayoutEffect(() => {
+    if (shownTheme.current === p.theme) return undefined;
+    setLeaving({ theme: shownTheme.current, id: Date.now() });
+    shownTheme.current = p.theme;
+    const timer = setTimeout(() => setLeaving(null), 1100);
+    return () => clearTimeout(timer);
+  }, [p.theme]);
+
   const upd = (key, value) => setP((prev) => ({ ...prev, [key]: value }));
 
   const change = (n) => {
@@ -142,6 +154,17 @@ export default function SetupJourney({
         "--journey-dir": direction,
       }}
     >
+      {step === 3 && leaving && (
+        <div
+          key={`leave-${leaving.id}`}
+          className="journey-wash is-leaving"
+          aria-hidden="true"
+          style={{
+            "--wash": themes[leaving.theme].tokens.hero,
+            "--wash-soft": themes[leaving.theme].tokens.cardA,
+          }}
+        />
+      )}
       {step === 3 && (
         <div
           key={p.theme}
@@ -199,6 +222,18 @@ export default function SetupJourney({
           {/* Animated Onboarding Poster with bespoke illustrations */}
           <section className="journey-poster">
             <div className="journey-art">
+              {step === 3 && leaving && (
+                <div key={`art-${leaving.id}`} className="theme-art-leaving" aria-hidden="true">
+                  {leaving.theme === "midnight" ? (
+                    <div className="midnight-flat-scene">
+                      <IllustrationThemeStep4 theme="midnight" />
+                      <span>A little calm. A softer glow.</span>
+                    </div>
+                  ) : (
+                    <IllustrationThemeStep4 theme={leaving.theme} />
+                  )}
+                </div>
+              )}
               {step === 0 ? (
                 <IllustrationStep1 />
               ) : step === 1 ? (

@@ -2353,6 +2353,10 @@
   filter: drop-shadow(0 12px 28px rgba(0, 0, 0, 0.08));
   transition: transform 0.4s ease;
 }
-.journey-slide:hover .onboard-svg-scene svg {
-  transform: translateY(-4px) scale(1.02);
+/* Desktop only: on phones a tap can leave :hover on, which made the art
+   grow and then snap back. The hover lift now applies to wide screens only. */
+@media (min-width: 768px) {
+  .journey-slide:hover .onboard-svg-scene svg {
+    transform: translateY(-4px) scale(1.02);
+  }
 }
