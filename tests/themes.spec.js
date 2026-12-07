@@ -71,7 +71,7 @@ for (const theme of Object.keys(palette))
       "background-color",
       palette[theme].bg,
     );
-    await expect(page.locator(".m-hero")).toHaveCSS(
+    await expect(page.locator(".hw-card")).toHaveCSS(
       "background-color",
       palette[theme].hero,
     );

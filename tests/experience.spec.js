@@ -67,9 +67,7 @@ test("Onboarding swipe, back navigation, answers and first-visit persistence", a
     routine: "Morning",
     examples: false,
   });
-  await expect(page.locator(".m-hero-copy")).toContainText(
-    "YOUR MORNING MOMENT",
-  );
+  await expect(page.locator(".hw-kicker")).toContainText("TODAY’S WINS");
   await page.reload();
   await expect(page.locator(".setup-journey")).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "Hi, Mina" })).toBeVisible();
@@ -229,13 +227,13 @@ test("All slides fit narrow phones; Home entrance and reduced motion; desktop Yo
   await page.getByRole("button", { name: "Let the good days begin" }).click();
   expect(
     await page
-      .locator(".m-hero")
+      .locator(".hw-card")
       .evaluate((e) => getComputedStyle(e).animationName),
   ).toBe("home-rise");
   await page.emulateMedia({ reducedMotion: "reduce" });
   expect(
     await page
-      .locator(".m-hero")
+      .locator(".hw-card")
       .evaluate((e) => getComputedStyle(e).animationName),
   ).toBe("none");
   await dock(page, "You").click();

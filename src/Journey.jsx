@@ -28,6 +28,7 @@ import "./flatControls.css";
 import "./bottomBars.css";
 import "./journeyMotion.css";
 import "./journeyRefresh.css";
+import SparkBurst from "./MotionBurst.jsx";
 
 const stories = [
   {
@@ -227,6 +228,7 @@ export default function SetupJourney({
               ) : (
                 <IllustrationStep4 />
               )}
+              <SparkBurst key={step === 3 ? `t-${p.theme}` : `s-${step}`} />
               <span className="journey-orbit">
                 <Sparkles size={23} />
               </span>

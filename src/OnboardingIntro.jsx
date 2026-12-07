@@ -4,6 +4,7 @@ import { trackEvent } from "./analytics.js";
 import { INTRO_COPY, INTRO_SLIDES } from "./introConfig.js";
 import { INTRO_ILLUSTRATIONS } from "./IntroIllustrations.jsx";
 import "./intro.css";
+import SparkBurst from "./MotionBurst.jsx";
 import "./bottomBars.css";
 
 function clampSlide(index) {
@@ -223,6 +224,7 @@ export default function IntroSlider({ onComplete, onCommit }) {
             style={{ transform: `translate3d(${dragX * 0.1}px, 0, 0)` }}
           >
             <Illustration />
+            <SparkBurst />
           </div>
         </div>
 
@@ -239,7 +241,16 @@ export default function IntroSlider({ onComplete, onCommit }) {
             {slide.eyebrow}
           </p>
           <h1 ref={headingRef} tabIndex={-1}>
-            {slide.title}
+            {slide.title.split(" ").map((word, i) => (
+              <span
+                className="intro-word"
+                style={{ "--i": i }}
+                key={`${slide.id}-${i}`}
+              >
+                {word}
+                {i < slide.title.split(" ").length - 1 ? " " : ""}
+              </span>
+            ))}
           </h1>
           <p className="intro-description">{slide.description}</p>
         </section>

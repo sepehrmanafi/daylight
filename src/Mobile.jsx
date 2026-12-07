@@ -36,6 +36,8 @@ import "./mobile.css";
 import GlassNav from "./GlassNav.jsx";
 import MoodSpace from "./MoodSpace.jsx";
 import ProjectArtwork from "./ProjectArtwork.jsx";
+import ProjectScene from "./ProjectScene.jsx";
+import HomeWinsCard from "./HomeWinsCard.jsx";
 import "./experience.css";
 const photo = (n) => `${import.meta.env.BASE_URL}images/${n}.jpg`;
 const dayKey = (d = new Date()) =>
@@ -379,40 +381,11 @@ function MobileHome({
   const active = planned.filter((t) => t.status !== "done");
   return (
     <div className="m-home">
-      <section className="m-hero">
-        <div className="m-hero-copy">
-          <span>
-            <Sparkles size={12} />
-            {data.profile.routine && data.profile.routine !== "Anytime"
-              ? `YOUR ${data.profile.routine.toUpperCase()} MOMENT`
-              : "SMALL STEPS, BIG FEELINGS"}
-          </span>
-          <h2>
-            Your daily
-            <br />
-            little win.
-          </h2>
-          <p>
-            Make space for
-            <br />
-            what matters to you.
-          </p>
-          <button
-            onClick={() => (active.length ? onFocus(active[0]) : onGo("Focus"))}
-          >
-            Find my focus
-            <ArrowUpRight size={14} />
-          </button>
-        </div>
-        <img
-          src={photo("focus-sculpture")}
-          alt="Playful yellow and lavender balancing shapes"
-        />
-        <span className="m-hero-sticker">
-          <Sun size={13} />
-          at your own pace
-        </span>
-      </section>
+      <HomeWinsCard
+        completed={completed}
+        goal={data.profile.goal}
+        onOpen={() => onGo("All tasks")}
+      />
       <WeekStrip selected={selected} onSelect={onSelect} />
       <SectionTitle
         title={
@@ -547,9 +520,8 @@ function MobileHome({
       <div className="m-project-strip">
         {data.projects.map((p) => (
           <button key={p.id} onClick={() => onGo(p.id)}>
-            <div className="project-photo-wrapper">
-              <ProjectArtwork name={p.name} color={p.color} />
-              <img src={photo(p.image)} alt={`${p.name} project cover`} />
+            <div className="project-photo-wrapper" role="img" aria-label={`${p.name} project cover`}>
+              <ProjectScene name={p.name} />
             </div>
             <span>
               <b>{p.name}</b>
