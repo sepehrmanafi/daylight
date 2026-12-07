@@ -5,17 +5,12 @@ import "./homeRefresh.css";
 /*
  * Phone Home top card: "Today's wins".
  * Shows how many daily tasks are done. On mount the ring fills, the number
- * counts up, and the dots pop in one by one. When the goal is reached, the
- * little character cheers and small sparks burst out. Replaces the old
+ * counts up, and the dots pop in one by one. A flower blooms petal by petal
+ * with each finished task, and small sparks burst out when the goal is reached. Replaces the old
  * "Find my focus" banner. Motion lives in homeRefresh.css (phone only,
  * switched off for reduced motion).
  */
 
-const SKIN = "#e8b58c";
-const HAIR = "#2b2320";
-const SHIRT = "#f08a6c";
-const PANTS = "#2f3b52";
-const CHEEK = "#f4a39a";
 const RING = 2 * Math.PI * 50;
 const SPARKS = [
   [14, 20],
@@ -59,6 +54,7 @@ export function HomeWinsCard({ completed, goal, onOpen }) {
   const shown = useCountUp(completed);
   const reached = completed >= safeGoal;
   const ratio = Math.min(1, shown / safeGoal);
+  const petalsOn = Math.round(ratio * 8);
   const dotCount = Math.min(safeGoal, 10);
   const dotsOn = Math.round((Math.min(shown, safeGoal) / safeGoal) * dotCount);
   const label = reached
@@ -106,49 +102,20 @@ export function HomeWinsCard({ completed, goal, onOpen }) {
             strokeDasharray={`${ratio * 100} 100`}
             transform="rotate(-90 60 60)"
           />
-          <g className="hw-figure" key={completed}>
-            <g className={`hw-body${reached ? " is-cheer" : ""}`}>
-              {/* arms: relaxed by default, raised when the goal is reached */}
-              <path
-                className="hw-arm hw-arm-l"
-                d={reached ? "M46 74 L34 50" : "M46 74 L38 92"}
-                stroke={SHIRT}
-                strokeWidth="8"
-                strokeLinecap="round"
-                fill="none"
-              />
-              <path
-                className="hw-arm hw-arm-r"
-                d={reached ? "M74 74 L86 50" : "M74 74 L82 92"}
-                stroke={SHIRT}
-                strokeWidth="8"
-                strokeLinecap="round"
-                fill="none"
-              />
-              <rect x="46" y="70" width="28" height="30" rx="12" fill={SHIRT} />
-              <circle cx="60" cy="56" r="17" fill={SKIN} />
-              <path
-                d="M42 54 Q44 36 60 37 Q76 36 78 54 Q74 44 60 44 Q48 44 42 54Z"
-                fill={HAIR}
-              />
-              <circle cx="54" cy="58" r="2" fill={HAIR} className="hw-eye" />
-              <circle cx="66" cy="58" r="2" fill={HAIR} className="hw-eye" />
-              <circle cx="50" cy="64" r="3" fill={CHEEK} opacity="0.7" />
-              <circle cx="70" cy="64" r="3" fill={CHEEK} opacity="0.7" />
-              <path
-                d={reached ? "M54 65 Q60 71 66 65" : "M55 66 Q60 69 65 66"}
-                stroke={HAIR}
-                strokeWidth="2"
-                strokeLinecap="round"
-                fill="none"
-              />
-              <path
-                d="M52 100 L50 112 M68 100 L70 112"
-                stroke={PANTS}
-                strokeWidth="7"
-                strokeLinecap="round"
-              />
-            </g>
+          <g className="hw-bloom">
+            {Array.from({ length: 8 }, (_, i) => (
+              <g key={i} transform={`rotate(${i * 45} 60 60)`}>
+                <ellipse
+                  className={`hw-petal${i < petalsOn ? " is-on" : ""}`}
+                  style={{ "--i": i }}
+                  cx="60"
+                  cy="41"
+                  rx="9"
+                  ry="17"
+                />
+              </g>
+            ))}
+            <circle className="hw-core" cx="60" cy="60" r="11" />
           </g>
         </svg>
         {reached && (
