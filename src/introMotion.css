@@ -150,9 +150,11 @@
   }
 }
 
-/* Theme change (phones only). The previous art and top band stay underneath as
-   a still picture while the new ones fade and reveal over them, so the top never
-   goes blank. Desktop never shows these layers. */
+
+/* Theme change (phones only). The previous art and top band stay still underneath.
+   The new ones reveal with a circle that grows from the top, while the old art is
+   clipped away by the matching shrinking circle. Nothing fades, so two scenes never
+   blend. Desktop never shows these layers. */
 .theme-art-leaving {
   display: none;
 }
@@ -163,8 +165,8 @@
     inset: 0;
     z-index: 0;
     pointer-events: none;
+    animation: theme-art-hide 0.8s cubic-bezier(0.42, 0, 0.58, 1) both;
   }
-  .setup-journey .theme-art-leaving,
   .setup-journey .theme-art-leaving * {
     animation: none !important;
   }
@@ -172,7 +174,58 @@
     position: relative;
     z-index: 1;
   }
+  .setup-journey .journey-art > .midnight-flat-scene {
+    z-index: 1;
+  }
+  /* Sparks and the sparkle icon stay above the art, as before. */
+  .setup-journey .journey-art > .spark-burst,
+  .setup-journey .journey-art > .journey-orbit {
+    z-index: 2;
+  }
+  .setup-journey .journey-art.is-theme-reveal > .onboard-svg-scene,
+  .setup-journey .journey-art.is-theme-reveal > .midnight-flat-scene {
+    animation: theme-art-reveal 0.8s cubic-bezier(0.42, 0, 0.58, 1) both;
+  }
+  .setup-journey .journey-art.is-theme-reveal .midnight-flat-scene > .onboard-svg-scene {
+    animation: none;
+  }
+  .setup-journey .journey-art.is-theme-reveal .onboard-svg-scene svg {
+    animation: theme-art-rise 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
   .setup-journey .journey-wash.is-leaving {
     animation: none;
+  }
+}
+@keyframes theme-art-reveal {
+  from {
+    clip-path: circle(0% at 50% 0%);
+  }
+  to {
+    clip-path: circle(150% at 50% 0%);
+  }
+}
+@keyframes theme-art-hide {
+  from {
+    clip-path: circle(150% at 50% 0%);
+  }
+  to {
+    clip-path: circle(0% at 50% 0%);
+  }
+}
+@keyframes theme-art-rise {
+  from {
+    transform: translateY(18px);
+  }
+  to {
+    transform: none;
+  }
+}
+@media (max-width: 767px) and (prefers-reduced-motion: reduce) {
+  .setup-journey .theme-art-leaving {
+    display: none;
+  }
+  .setup-journey .journey-art.is-theme-reveal > *,
+  .setup-journey .journey-art.is-theme-reveal .onboard-svg-scene svg {
+    animation: none !important;
   }
 }

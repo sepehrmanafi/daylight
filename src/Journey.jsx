@@ -1,4 +1,4 @@
-import React, { useRef, useState, useEffect, useLayoutEffect } from "react";
+import React, { useRef, useState, useEffect } from "react";
 import {
   Sun,
   Moon,
@@ -97,17 +97,22 @@ export default function SetupJourney({
   const [furthest, setFurthest] = useState(0);
   const heading = useRef(null);
 
-  // When the theme changes, keep the previous art and band underneath until the
-  // new ones cover them (phones). This avoids a blank moment at the top.
-  const [leaving, setLeaving] = useState(null);
-  const shownTheme = useRef(initialProfile.theme);
-  useLayoutEffect(() => {
-    if (shownTheme.current === p.theme) return undefined;
-    setLeaving({ theme: shownTheme.current, id: Date.now() });
-    shownTheme.current = p.theme;
-    const timer = setTimeout(() => setLeaving(null), 1100);
+  // Theme swap (phones): the previous art and band stay underneath, and the new
+  // ones reveal over them with a growing circle (no fading, so scenes never blend).
+  // The change is recorded during render, so the first painted frame is already correct.
+  const [swap, setSwap] = useState({ theme: p.theme, from: null, id: 0, revealed: false });
+  if (swap.theme !== p.theme) {
+    setSwap({ theme: p.theme, from: swap.theme, id: swap.id + 1, revealed: true });
+  }
+  const leaving = swap.from ? { theme: swap.from, id: swap.id } : null;
+  useEffect(() => {
+    if (!swap.from) return undefined;
+    const timer = setTimeout(
+      () => setSwap((s) => (s.id === swap.id ? { ...s, from: null } : s)),
+      1100,
+    );
     return () => clearTimeout(timer);
-  }, [p.theme]);
+  }, [swap.id, swap.from]);
 
   const upd = (key, value) => setP((prev) => ({ ...prev, [key]: value }));
 
@@ -117,6 +122,7 @@ export default function SetupJourney({
     if (n === step || (n > step && step === 1 && !p.areas.length)) return;
     setDirection(n > step ? 1 : -1);
     setStep(n);
+    setSwap((s) => ({ ...s, revealed: false }));
     setFurthest((v) => Math.max(v, n));
     requestAnimationFrame(() => {
       window.scrollTo({ top: 0, behavior: "instant" });
@@ -221,7 +227,7 @@ export default function SetupJourney({
         >
           {/* Animated Onboarding Poster with bespoke illustrations */}
           <section className="journey-poster">
-            <div className="journey-art">
+            <div className={`journey-art${step === 3 && swap.revealed ? " is-theme-reveal" : ""}`}>
               {step === 3 && leaving && (
                 <div key={`art-${leaving.id}`} className="theme-art-leaving" aria-hidden="true">
                   {leaving.theme === "midnight" ? (
