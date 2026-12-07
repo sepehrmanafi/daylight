@@ -1,0 +1,371 @@
+/*
+ * Phone Home refresh: "Today's wins" top card and flat project scenes.
+ * Everything is limited to phone widths. Reduced-motion users get the
+ * static version (no loops, no sparks, final numbers shown at once).
+ */
+
+@media (max-width: 767px) {
+  /* ---------- Today's wins card ---------- */
+  .hw-card {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 196px;
+    margin: 14px 0 6px;
+    padding: 20px 18px 20px 22px;
+    border: 0;
+    border-radius: 28px;
+    overflow: hidden;
+    text-align: left;
+    color: var(--ui-text, #263526);
+    background-color: var(--ui-hero, #f6e2a0);
+    background-image: linear-gradient(
+      150deg,
+      rgba(255, 255, 255, 0) 0%,
+      var(--ui-surface, #fff) 115%
+    );
+    box-shadow: 0 14px 30px -18px rgba(40, 30, 10, 0.35);
+    font: inherit;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 0.25s ease;
+  }
+  .hw-card:active {
+    transform: scale(0.985);
+  }
+  .hw-glow {
+    position: absolute;
+    right: -60px;
+    top: -60px;
+    width: 220px;
+    height: 220px;
+    border-radius: 50%;
+    background: radial-gradient(
+      circle,
+      rgba(255, 255, 255, 0.55) 0%,
+      rgba(255, 255, 255, 0) 65%
+    );
+    pointer-events: none;
+    animation: hwDrift 7s ease-in-out infinite alternate;
+  }
+  .hw-copy {
+    position: relative;
+    z-index: 1;
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .hw-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    font-weight: 600;
+    color: var(--ui-muted, #6b7566);
+    animation: hwRise 0.7s 0.1s both;
+  }
+  .hw-copy h2 {
+    margin: 0;
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    line-height: 0.95;
+    animation: hwRise 0.7s 0.2s both;
+  }
+  .hw-copy h2 b {
+    font-size: 64px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+  }
+  .hw-copy h2 small {
+    font-size: 20px;
+    color: var(--ui-muted, #6b7566);
+    font-weight: 500;
+  }
+  .hw-label {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.3;
+    color: var(--ui-text, #263526);
+    animation: hwRise 0.7s 0.3s both;
+  }
+  .hw-dots {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 4px;
+    animation: hwRise 0.7s 0.4s both;
+  }
+  .hw-dots i {
+    width: 14px;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--ui-line, rgba(0, 0, 0, 0.12));
+    transition: background 0.4s ease;
+  }
+  .hw-dots i.is-on {
+    background: var(--ui-accent, #d9a441);
+    animation: hwPop 0.55s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+  }
+  .hw-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 4px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ui-strong, #263526);
+    animation: hwRise 0.7s 0.5s both;
+  }
+
+  .hw-art {
+    position: relative;
+    z-index: 1;
+    flex: 0 0 128px;
+    height: 128px;
+    display: grid;
+    place-items: center;
+  }
+  .hw-art > svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .hw-ring-track {
+    fill: none;
+    stroke: var(--ui-line, rgba(0, 0, 0, 0.1));
+    stroke-width: 9;
+  }
+  .hw-ring-fill {
+    fill: none;
+    stroke: var(--ui-accent, #d9a441);
+    stroke-width: 9;
+    stroke-linecap: round;
+    transition: stroke-dasharray 0.6s ease;
+  }
+  .hw-figure {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: hwPopFigure 0.7s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+  }
+  .hw-body {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: hwBob 2.4s ease-in-out infinite;
+  }
+  .hw-body.is-cheer {
+    animation: hwHop 1.1s cubic-bezier(0.3, 0, 0.4, 1) infinite;
+  }
+  .hw-eye {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: hwBlink 4.6s infinite;
+  }
+  .hw-sparks {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .hw-spark {
+    position: absolute;
+    transform: translate(-50%, -50%) scale(0.4);
+    color: var(--ui-accent, #d9a441);
+    animation: hwSpark 1.8s ease-out infinite;
+  }
+  .hw-card.is-reached .hw-ring-fill {
+    filter: drop-shadow(0 0 6px var(--ui-accent, #d9a441));
+  }
+
+  /* ---------- Project scenes (Your little big plans) ---------- */
+  .m-project-strip .project-photo-wrapper > svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .m-project-strip .project-photo-wrapper {
+    border-radius: 22px 22px 0 0;
+  }
+  .hs-sway {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: hsSway 3.4s ease-in-out infinite alternate;
+  }
+  .hs-pulse {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: hsPulse 3.2s ease-in-out infinite;
+  }
+  .hs-glow {
+    animation: hsGlow 2.6s ease-in-out infinite alternate;
+  }
+  .hs-drift {
+    animation: hsDrift 9s ease-in-out infinite alternate;
+  }
+  .hs-figure {
+    animation: hsBob 2.2s ease-in-out infinite alternate;
+  }
+  .hs-wave {
+    transform-box: fill-box;
+    transform-origin: 0% 100%;
+    animation: hsWave 1.4s ease-in-out infinite alternate;
+  }
+}
+
+@media (max-width: 767px) and (prefers-reduced-motion: reduce) {
+  .hw-card,
+  .hw-card *,
+  .hs-sway,
+  .hs-pulse,
+  .hs-glow,
+  .hs-drift,
+  .hs-figure,
+  .hs-wave {
+    animation: none !important;
+  }
+  .hw-ring-fill,
+  .hw-dots i {
+    transition: none;
+  }
+}
+
+@keyframes hwRise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes hwPop {
+  0% {
+    transform: scaleX(0.2);
+  }
+  60% {
+    transform: scaleX(1.25);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+@keyframes hwPopFigure {
+  from {
+    transform: scale(0.6) translateY(10px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes hwBob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+@keyframes hwHop {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  35% {
+    transform: translateY(-9px);
+  }
+  55% {
+    transform: translateY(0);
+  }
+}
+@keyframes hwBlink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  95% {
+    transform: scaleY(0.1);
+  }
+}
+@keyframes hwSpark {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.2) rotate(0deg);
+  }
+  35% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.05) rotate(90deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.4) rotate(180deg);
+  }
+}
+@keyframes hwDrift {
+  from {
+    transform: translate(0, 0);
+  }
+  to {
+    transform: translate(-18px, 14px);
+  }
+}
+@keyframes hsSway {
+  from {
+    transform: rotate(-5deg);
+  }
+  to {
+    transform: rotate(5deg);
+  }
+}
+@keyframes hsPulse {
+  0%,
+  100% {
+    transform: scale(0.94);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+}
+@keyframes hsGlow {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes hsDrift {
+  from {
+    transform: translateX(-6px);
+  }
+  to {
+    transform: translateX(10px);
+  }
+}
+@keyframes hsBob {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-2px);
+  }
+}
+@keyframes hsWave {
+  from {
+    transform: rotate(-14deg);
+  }
+  to {
+    transform: rotate(14deg);
+  }
+}
