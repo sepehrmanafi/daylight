@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import {
   Play,
   Pause,
@@ -17,7 +17,8 @@ import {
   TreePine,
   Wind,
 } from "lucide-react";
-import { playChime, startAmbientSound, stopAmbientSound } from "./audio.js";
+import { playChime, playHalfwayChime, startAmbientSound, stopAmbientSound } from "./audio.js";
+import { FocusCompanion, FocusPetalRing, FocusCelebrate } from "./FocusRefresh.jsx";
 import "./flatControls.css";
 import "./bottomBars.css";
 
@@ -41,10 +42,74 @@ export default function ZenPulseFocus({
   onReset,
   onSelect,
   onAdjustDuration,
+  phone = false,
+  celebrateId = null,
 }) {
   const [sound, setSound] = useState(false);
   const [soundType, setSoundType] = useState("brown");
   const [mode, setMode] = useState(timer.mode || "focus"); // "focus" or "break"
+
+  // Phone-only extras: companion, celebration, halfway bell
+  const [poked, setPoked] = useState(false);
+  const [celebrating, setCelebrating] = useState(false);
+  const [bellOn, setBellOn] = useState(() => {
+    try {
+      return localStorage.getItem("daylight.focusBell") === "on";
+    } catch {
+      return false;
+    }
+  });
+  const initialCelebrateId = useRef(celebrateId);
+  const prevSeconds = useRef(seconds);
+
+  // Celebrate only when a session finishes while this page is open
+  useEffect(() => {
+    if (!phone || !celebrateId || celebrateId === initialCelebrateId.current) return;
+    setCelebrating(true);
+    const t = setTimeout(() => setCelebrating(false), 2800);
+    return () => clearTimeout(t);
+  }, [celebrateId, phone]);
+
+  // Halfway bell: rings once when the countdown crosses half of the session
+  useEffect(() => {
+    const total = (timer.duration || profile.focus || 25) * 60;
+    const before = prevSeconds.current;
+    prevSeconds.current = seconds;
+    if (
+      phone &&
+      bellOn &&
+      timer.running &&
+      timer.mode === "focus" &&
+      before > total / 2 &&
+      seconds <= total / 2 &&
+      seconds > 0
+    ) {
+      playHalfwayChime();
+    }
+  }, [seconds]);
+
+  const toggleBell = () => {
+    setBellOn((v) => {
+      const next = !v;
+      try {
+        localStorage.setItem("daylight.focusBell", next ? "on" : "off");
+      } catch {}
+      return next;
+    });
+  };
+
+  const poke = () => {
+    setPoked(true);
+    setTimeout(() => setPoked(false), 900);
+  };
+
+  const companionMood = celebrating
+    ? "cheer"
+    : timer.running
+      ? "focus"
+      : seconds < (timer.duration || profile.focus || 25) * 60
+        ? "sleepy"
+        : "idle";
 
   // Clean up sound on unmount
   useEffect(() => {
@@ -98,7 +163,9 @@ export default function ZenPulseFocus({
   };
 
   return (
-    <div className={`zen-focus-container ${timer.running ? "is-running" : "is-paused"}`}>
+    <div
+      className={`zen-focus-container ${timer.running ? "is-running" : "is-paused"} ${phone ? "is-phone" : ""}`}
+    >
       {/* Top subtle controls: audio & status */}
       <header className="zen-focus-header">
         <div className="zen-mode-pills">
@@ -119,6 +186,17 @@ export default function ZenPulseFocus({
         </div>
 
         <div className="zen-sound-controls">
+          {phone && (
+            <button
+              type="button"
+              className={`zen-sound-toggle ${bellOn ? "active" : ""}`}
+              onClick={toggleBell}
+              aria-pressed={bellOn}
+              title="A soft bell at the halfway point"
+            >
+              <span>{bellOn ? "Halfway bell on" : "Halfway bell off"}</span>
+            </button>
+          )}
           <button
             type="button"
             className={`zen-sound-toggle ${sound ? "active" : ""}`}
@@ -179,8 +257,13 @@ export default function ZenPulseFocus({
           </div>
         </div>
 
+        {phone && (
+          <FocusCompanion mood={companionMood} poked={poked} onPoke={poke} />
+        )}
+
         {/* Circular Dial & Breathing Aura Ring */}
         <div className="zen-dial-wrapper">
+          {phone && <FocusPetalRing ratio={progressRatio} />}
           {/* Subtle breathing aura glow */}
           <div className="zen-aura-pulse" />
 
@@ -277,6 +360,8 @@ export default function ZenPulseFocus({
           </button>
         </div>
       </main>
+
+      {phone && celebrating && <FocusCelebrate />}
 
       {/* Gentle footer note */}
       <footer className="zen-focus-footer">
