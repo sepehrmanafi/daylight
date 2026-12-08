@@ -240,3 +240,27 @@ export function stopAmbientSound() {
     currentAmbient = null;
   }
 }
+
+// Soft, short bell used once at the halfway point of a focus session (optional, phone only).
+export function playHalfwayChime() {
+  try {
+    const ctx = getAudioContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    [660, 990].forEach((f, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(f, now);
+      gain.gain.setValueAtTime(0, now);
+      gain.gain.linearRampToValueAtTime(idx === 0 ? 0.12 : 0.05, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.6);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 1.7);
+    });
+  } catch (e) {
+    console.warn("Halfway chime unavailable", e);
+  }
+}

@@ -62,6 +62,7 @@ import { THEMES as themes, themeVars, useThemeChrome } from "./themes.js";
 import ThemePreview from "./ThemePreview.jsx";
 import ProjectArtwork from "./ProjectArtwork.jsx";
 import ZenPulseFocus from "./ZenPulseFocus.jsx";
+import { FocusNoteCard, FocusWeek } from "./FocusRefresh.jsx";
 import { playChime, startAmbientSound, stopAmbientSound } from "./audio.js";
 import "./themes.css";
 import { INTRO_STORAGE_KEY } from "./introConfig.js";
@@ -437,6 +438,15 @@ function App() {
     [mobileNav, setMobileNav] = useState(false),
     [installPrompt, setInstallPrompt] = useState(null),
     [now, setNow] = useState(Date.now());
+  const [pendingNote, setPendingNote] = useState(null);
+  const saveSessionNote = (id, text) => {
+    const clean = (text || "").trim().slice(0, 140);
+    setData((d) => ({
+      ...d,
+      sessions: d.sessions.map((x) => (x.id === id ? { ...x, note: clean } : x)),
+    }));
+    setPendingNote(null);
+  };
   const [timer, setTimer] = useState(() => {
     try {
       return (
@@ -489,14 +499,17 @@ function App() {
   useEffect(() => {
     if (data && timer.running && seconds === 0) {
       const mins = timer.duration || data?.profile.focus || 25;
-      if (timer.mode === "focus")
+      if (timer.mode === "focus") {
+        const sid = uid();
         setData((d) => ({
           ...d,
           sessions: [
             ...d.sessions,
-            { id: uid(), minutes: mins, at: Date.now(), taskId: timer.taskId },
+            { id: sid, minutes: mins, at: Date.now(), taskId: timer.taskId },
           ],
         }));
+        setPendingNote({ id: sid, taskId: timer.taskId, minutes: mins });
+      }
       setTimer((t) => ({ ...t, running: false, remaining: 0 }));
       playChime("focus-complete");
       notify(
@@ -1565,14 +1578,18 @@ function App() {
             )}
             renderFocus={() => (
               <FocusView
+                phone
                 seconds={seconds}
                 timer={timer}
                 tasks={tasks}
                 profile={profile}
                 onToggle={startPause}
                 onReset={resetTimer}
+                onAdjustDuration={adjustTimerDuration}
                 onSelect={(id) => setTimer((t) => ({ ...t, taskId: id }))}
                 sessions={data.sessions}
+                pendingNote={pendingNote}
+                onSaveNote={saveSessionNote}
               />
             )}
           />
@@ -2662,6 +2679,9 @@ function CalendarView({ tasks, projects, onEdit, onAdd }) {
   );
 }
 function FocusView({
+  phone = false,
+  pendingNote = null,
+  onSaveNote,
   seconds,
   timer,
   tasks,
@@ -2672,6 +2692,18 @@ function FocusView({
   onAdjustDuration,
   sessions,
 }) {
+  const pendingTask = pendingNote
+    ? tasks.find((t) => t.id === pendingNote.taskId)
+    : null;
+  const week = Array.from({ length: 7 }, (_, i) => {
+    const key = addDays(i - 6);
+    return {
+      key,
+      label: parseDate(key).toLocaleDateString("en-US", { weekday: "short" }),
+      count: sessions.filter((s) => dateKey(new Date(s.at)) === key).length,
+      isToday: key === today(),
+    };
+  });
   return (
     <>
       <p className="view-intro">Quiet the noise. Make room for one thing.</p>
@@ -2684,7 +2716,18 @@ function FocusView({
         onReset={onReset}
         onSelect={onSelect}
         onAdjustDuration={onAdjustDuration}
+        phone={phone}
+        celebrateId={pendingNote ? pendingNote.id : null}
       />
+      {phone && pendingNote && (
+        <FocusNoteCard
+          key={pendingNote.id}
+          minutes={pendingNote.minutes}
+          taskTitle={pendingTask ? pendingTask.title : ""}
+          onSave={(text) => onSaveNote && onSaveNote(pendingNote.id, text)}
+          onSkip={() => onSaveNote && onSaveNote(pendingNote.id, "")}
+        />
+      )}
       <div className="focus-bottom">
         <div className="focus-summary">
           <span className="stat-icon purple">
@@ -2716,6 +2759,9 @@ function FocusView({
             <span>your focus rhythm</span>
           </div>
         </div>
+        {phone && (
+          <FocusWeek days={week} total={week.reduce((n, d) => n + d.count, 0)} />
+        )}
         <div className="focus-tip">
           <Flower size={42} color="#d1b8de" />
           <p>
