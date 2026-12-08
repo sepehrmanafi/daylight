@@ -97,23 +97,6 @@ export default function SetupJourney({
   const [furthest, setFurthest] = useState(0);
   const heading = useRef(null);
 
-  // Theme swap (phones): the previous art and band stay underneath, and the new
-  // ones reveal over them with a growing circle (no fading, so scenes never blend).
-  // The change is recorded during render, so the first painted frame is already correct.
-  const [swap, setSwap] = useState({ theme: p.theme, from: null, id: 0, revealed: false });
-  if (swap.theme !== p.theme) {
-    setSwap({ theme: p.theme, from: swap.theme, id: swap.id + 1, revealed: true });
-  }
-  const leaving = swap.from ? { theme: swap.from, id: swap.id } : null;
-  useEffect(() => {
-    if (!swap.from) return undefined;
-    const timer = setTimeout(
-      () => setSwap((s) => (s.id === swap.id ? { ...s, from: null } : s)),
-      1100,
-    );
-    return () => clearTimeout(timer);
-  }, [swap.id, swap.from]);
-
   const upd = (key, value) => setP((prev) => ({ ...prev, [key]: value }));
 
   const change = (n) => {
@@ -122,7 +105,6 @@ export default function SetupJourney({
     if (n === step || (n > step && step === 1 && !p.areas.length)) return;
     setDirection(n > step ? 1 : -1);
     setStep(n);
-    setSwap((s) => ({ ...s, revealed: false }));
     setFurthest((v) => Math.max(v, n));
     requestAnimationFrame(() => {
       window.scrollTo({ top: 0, behavior: "instant" });
@@ -160,17 +142,6 @@ export default function SetupJourney({
         "--journey-dir": direction,
       }}
     >
-      {step === 3 && leaving && (
-        <div
-          key={`leave-${leaving.id}`}
-          className="journey-wash is-leaving"
-          aria-hidden="true"
-          style={{
-            "--wash": themes[leaving.theme].tokens.hero,
-            "--wash-soft": themes[leaving.theme].tokens.cardA,
-          }}
-        />
-      )}
       {step === 3 && (
         <div
           key={p.theme}
@@ -227,19 +198,7 @@ export default function SetupJourney({
         >
           {/* Animated Onboarding Poster with bespoke illustrations */}
           <section className="journey-poster">
-            <div className={`journey-art${step === 3 && swap.revealed ? " is-theme-reveal" : ""}`}>
-              {step === 3 && leaving && (
-                <div key={`art-${leaving.id}`} className="theme-art-leaving" aria-hidden="true">
-                  {leaving.theme === "midnight" ? (
-                    <div className="midnight-flat-scene">
-                      <IllustrationThemeStep4 theme="midnight" />
-                      <span>A little calm. A softer glow.</span>
-                    </div>
-                  ) : (
-                    <IllustrationThemeStep4 theme={leaving.theme} />
-                  )}
-                </div>
-              )}
+            <div className="journey-art">
               {step === 0 ? (
                 <IllustrationStep1 />
               ) : step === 1 ? (
