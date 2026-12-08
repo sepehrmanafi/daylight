@@ -39,12 +39,16 @@ import ProjectArtwork from "./ProjectArtwork.jsx";
 import HomeWinsCard from "./HomeWinsCard.jsx";
 import "./experience.css";
 const photo = (n) => `${import.meta.env.BASE_URL}images/${n}.jpg`;
-// Plan covers: calm, people-free illustrations picked by project name.
-const planCover = (name = "") => {
+// Project covers (phone): one people-free photo per project type, picked by name.
+const projectPhoto = (name = "") => {
   const norm = name.toLowerCase();
-  if (/work|code|desk|side|dev|study|job/.test(norm)) return "plan-work";
-  if (/personal|home|life|family|\bme\b/.test(norm)) return "plan-personal";
-  return "plan-calm";
+  if (/travel|trip|coast|place|journey/.test(norm)) return "project-travel";
+  if (/learn|study|school|course|book|read/.test(norm)) return "project-learning";
+  if (/creat|art|design|music|write|draw/.test(norm)) return "project-creative";
+  if (/well|health|mind|care|ritual|calm|fit|sleep/.test(norm)) return "project-wellbeing";
+  if (/work|code|desk|side|dev|job|office|client/.test(norm)) return "project-work";
+  if (/personal|home|life|family|\bme\b/.test(norm)) return "project-personal";
+  return "project-wellbeing";
 };
 const dayKey = (d = new Date()) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -528,7 +532,7 @@ function MobileHome({
           <button key={p.id} onClick={() => onGo(p.id)}>
             <div className="project-photo-wrapper">
               <img
-                src={photo(planCover(p.name))}
+                src={photo(projectPhoto(p.name))}
                 alt={`${p.name} project cover`}
               />
             </div>
@@ -1113,7 +1117,7 @@ function MobileProjects({ data, onGo, onModal }) {
           >
             <div className="project-photo-wrapper">
               <ProjectArtwork name={p.name} color={p.color} />
-              <img src={photo(p.image)} alt={`${p.name} project cover`} />
+              <img src={photo(projectPhoto(p.name))} alt={`${p.name} project cover`} />
             </div>
             <div>
               <span className="m-kicker">YOUR LITTLE BIG PLAN</span>
