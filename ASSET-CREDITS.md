@@ -18,6 +18,17 @@ Downloaded and bundled locally so the app does not depend on external image host
 - `forest.jpg`: https://images.unsplash.com/photo-1441974231531-c6227db76b6e
 - `books.jpg`: https://images.unsplash.com/photo-1495446815901-a7297e633e8d
 
+## Project covers (phone, added this round)
+Free-to-use photos from Pexels and Unsplash, resized for the app. No people in any of them:
+- `public/images/project-work.jpg`: https://www.pexels.com/photo/laptop-on-a-desk-5710687 (Pexels License)
+- `public/images/project-personal.jpg`: https://www.pexels.com/photo/cozy-living-room-with-sunlit-indoor-plants-34772398 (Pexels License)
+- `public/images/project-travel.jpg`: https://unsplash.com/photos/golden-hour-illuminates-rocky-coastline-with-crashing-waves-9jTkTV7E51I (Unsplash License)
+- `public/images/project-wellbeing.jpg`: https://www.pexels.com/photo/peaceful-reflections-at-sunrise-over-lake-29777828/ (Pexels License)
+- `public/images/project-learning.jpg`: https://www.pexels.com/photo/open-book-in-sunlight-on-wooden-table-32414345/ (Pexels License)
+- `public/images/project-creative.jpg`: https://www.pexels.com/photo/painting-tools-on-table-4348396 (Pexels License)
+
+Review the Pexels and Unsplash licenses before wide distribution.
+
 Unsplash images were obtained from their image CDN. Review the Unsplash license and any applicable third-party rights for your intended distribution. The image-search daisy reference used during exploration was replaced with an original generated asset in the final release; watermarked stock search results were not used.
 
 ## Fonts and icons

@@ -76,7 +76,7 @@ export function HomeWinsCard({ completed, goal, onOpen }) {
           TODAY’S WINS
         </span>
         <h2>
-          <b>{shown}</b>
+          <b key={completed} className="hw-num">{shown}</b>
           <small>/ {safeGoal}</small>
         </h2>
         <p className="hw-label">{label}</p>
@@ -91,6 +91,9 @@ export function HomeWinsCard({ completed, goal, onOpen }) {
         </span>
       </div>
       <div className="hw-art" aria-hidden="true">
+        <span className="hw-float hw-float--a" />
+        <span className="hw-float hw-float--b" />
+        <span className="hw-float hw-float--c" />
         <svg viewBox="0 0 120 120">
           <circle className="hw-ring-track" cx="60" cy="60" r="50" />
           <circle
