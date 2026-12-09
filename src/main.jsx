@@ -66,6 +66,7 @@ import { FocusNoteCard, FocusWeek } from "./FocusRefresh.jsx";
 import QuickAddSheet from "./QuickAddSheet.jsx";
 import { playChime, startAmbientSound, stopAmbientSound } from "./audio.js";
 import "./themes.css";
+import "./phoneSettings.css";
 import { INTRO_STORAGE_KEY } from "./introConfig.js";
 
 const SetupJourney = lazy(() => import("./Journey.jsx"));
@@ -1609,17 +1610,20 @@ function App() {
         </Modal>
       )}
       <CompletionEffects bursts={celebration.bursts} />
-      {modal?.type === "task" && isMobile && !modal.task && (
+      {modal?.type === "task" && isMobile && (
         <QuickAddSheet
           Modal={Modal}
+          task={modal.task}
           due={modal.due}
           projectId={modal.projectId}
           projects={projects}
           onSave={saveTask}
+          onDelete={deleteTask}
+          onFocus={startTaskFocus}
           onClose={() => setModal(null)}
         />
       )}
-      {modal?.type === "task" && !(isMobile && !modal.task) && (
+      {modal?.type === "task" && !isMobile && (
         <TaskEditor
           task={modal.task}
           due={modal.due}
@@ -1701,6 +1705,7 @@ function App() {
       )}
       {modal?.type === "settings" && (
         <SettingsModal
+          phone={isMobile}
           data={data}
           onThemePreview={setPreviewTheme}
           onReplayIntro={() => {
@@ -3082,7 +3087,18 @@ function validWorkspace(d) {
     )
   );
 }
+// Phone-only grouping. On desktop it renders its children unchanged.
+function SettingsGroup({ phone, title, children }) {
+  if (!phone) return <>{children}</>;
+  return (
+    <section className="st-group">
+      <h3 className="st-title">{title}</h3>
+      {children}
+    </section>
+  );
+}
 function SettingsModal({
+  phone = false,
   data,
   onClose,
   onReplayIntro,
@@ -3134,6 +3150,12 @@ function SettingsModal({
           if (p.name.trim()) onSave({ ...p, name: p.name.trim() });
         }}
       >
+        <SettingsGroup phone={phone} title="Profile">
+        {phone && (
+          <div className="st-avatar" aria-hidden="true">
+            {(p.name || "?").trim().charAt(0).toUpperCase() || "?"}
+          </div>
+        )}
         <label className="field-label">What should we call you?</label>
         <input
           aria-label="Your name"
@@ -3193,6 +3215,8 @@ function SettingsModal({
             <option key={r}>{r}</option>
           ))}
         </select>
+        </SettingsGroup>
+        <SettingsGroup phone={phone} title="Appearance">
         <label className="field-label">Your everyday palette</label>
         <div className="settings-themes">
           {Object.entries(themes).map(([id, t]) => (
@@ -3218,6 +3242,8 @@ function SettingsModal({
           ))}
         </div>
         <ThemePreview value={p.theme} />
+        </SettingsGroup>
+        <SettingsGroup phone={phone} title="Feel">
         <div className="comfort-settings">
           <label>
             <span>
@@ -3247,6 +3273,8 @@ function SettingsModal({
             />
           </label>
         </div>
+        </SettingsGroup>
+        <SettingsGroup phone={phone} title="Your data">
         <div className="settings-replay">
           <div>
             <h3>Want the welcome back?</h3>
@@ -3324,6 +3352,7 @@ function SettingsModal({
             </div>
           )}
         </div>
+        </SettingsGroup>
         <div className="modal-actions">
           <span className="small muted">
             <ShieldCheck size={13} />

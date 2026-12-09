@@ -460,21 +460,6 @@ function MobileHome({
           </button>
         </div>
       )}
-      <section className="m-daily-progress">
-        <ProgressRing value={completed} goal={data.profile.goal} />
-        <div>
-          <b>
-            {completed >= data.profile.goal
-              ? "Look at you, growing."
-              : "Every little win counts."}
-          </b>
-          <span>
-            {completed} of {data.profile.goal} daily goal · {focusMinutes} focus
-            min
-          </span>
-        </div>
-        <Sparkles size={22} />
-      </section>
       <SectionTitle
         title="A moment for you"
         action="Your space"

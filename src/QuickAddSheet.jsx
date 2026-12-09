@@ -1,29 +1,49 @@
 import React, { useMemo, useState } from "react";
-import { ArrowRight, Calendar, Circle, Flag, LayoutGrid, Plus, Repeat2, Sparkles, Tag, X } from "lucide-react";
+import { ArrowRight, Calendar, Check, Circle, Flag, LayoutGrid, Play, Plus, Repeat2, Sparkles, Tag, Trash2, X } from "lucide-react";
 import { addDaysKey, keyOf, nextWeekKey, parseQuickAdd } from "./quickAddParse.js";
 import "./quickAdd.css";
 
-// Phone-only "Add a task" sheet. Used only when adding a new task on a phone.
-// Editing an existing task and the desktop form still use TaskEditor.
+// Phone-only task sheet. Used for adding a new task and for editing an existing one on phones.
+// Desktop keeps TaskEditor.
 const uid = () => crypto.randomUUID();
 const PRIORITIES = [
   { value: "high", label: "P1", name: "High" },
   { value: "medium", label: "P2", name: "Medium" },
   { value: "low", label: "P3", name: "Low" },
 ];
+const buzz = () => {
+  try {
+    navigator.vibrate?.(8);
+  } catch {}
+};
 
-export default function QuickAddSheet({ Modal, due, projectId, projects, onSave, onClose }) {
-  const [title, setTitle] = useState("");
-  const [notes, setNotes] = useState("");
-  const [pickedDue, setPickedDue] = useState(due ?? "");
-  const [priority, setPriority] = useState("medium");
-  const [project, setProject] = useState(projectId || "");
-  const [repeat, setRepeat] = useState("none");
-  const [status, setStatus] = useState("todo");
-  const [tagText, setTagText] = useState("");
-  const [subs, setSubs] = useState([]);
+export default function QuickAddSheet({
+  Modal,
+  task,
+  due,
+  projectId,
+  projects,
+  onSave,
+  onDelete,
+  onFocus,
+  onClose,
+}) {
+  const editing = !!task;
+  const [title, setTitle] = useState(task?.title || "");
+  const [notes, setNotes] = useState(task?.notes || "");
+  const [pickedDue, setPickedDue] = useState(editing ? task.due || "" : due ?? "");
+  const [priority, setPriority] = useState(task?.priority || "medium");
+  const [project, setProject] = useState(editing ? task.projectId || "" : projectId || "");
+  const [repeat, setRepeat] = useState(task?.repeat || "none");
+  const [status, setStatus] = useState(task?.status === "doing" ? "doing" : "todo");
+  const [tagText, setTagText] = useState(task?.tags?.join(", ") || "");
+  const [subs, setSubs] = useState(task?.subtasks || []);
   const [sub, setSub] = useState("");
   const [saving, setSaving] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+
+  // A task that is already done keeps its status; the sheet does not offer "Done".
+  const keepsDone = editing && task.status === "done";
 
   const parsed = useMemo(() => parseQuickAdd(title), [title]);
   const finalDue = parsed.due ?? pickedDue;
@@ -47,36 +67,38 @@ export default function QuickAddSheet({ Modal, due, projectId, projects, onSave,
   function submit(e) {
     e.preventDefault();
     if (!parsed.title || saving) return;
-    const task = {
-      id: uid(),
+    const finalStatus = keepsDone ? "done" : status;
+    const base = editing ? task : { id: uid(), createdAt: Date.now() };
+    const next = {
+      ...base,
       title: parsed.title,
       notes,
       projectId: project,
       due: finalDue,
       priority: finalPriority,
       repeat,
-      status,
+      status: finalStatus,
       tags: tagText
         .split(",")
         .map((x) => x.trim().replace(/^#/, ""))
         .filter(Boolean),
       subtasks: subs,
-      createdAt: Date.now(),
-      completedAt: null,
+      completedAt:
+        finalStatus === "done" ? base.completedAt || Date.now() : null,
     };
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduce) {
-      onSave(task);
+      onSave(next);
       return;
     }
     setSaving(true);
-    window.setTimeout(() => onSave(task), 260);
+    window.setTimeout(() => onSave(next), 720);
   }
 
   return (
-    <Modal title="Add a task" onClose={onClose}>
+    <Modal title={editing ? "Edit task" : "Add a task"} onClose={onClose}>
       <form className={`qa-root ${saving ? "is-saving" : ""}`} onSubmit={submit}>
-        <h2>One less thing on your mind.</h2>
+        <h2>{editing ? "A little more detail." : "One less thing on your mind."}</h2>
         <input
           className="task-title-input qa-title"
           aria-label="Task title"
@@ -111,7 +133,10 @@ export default function QuickAddSheet({ Modal, due, projectId, projects, onSave,
                 type="button"
                 className={`qa-chip ${finalDue === c.value ? "is-active" : ""}`}
                 aria-pressed={finalDue === c.value}
-                onClick={() => setPickedDue(c.value)}
+                onClick={() => {
+                  buzz();
+                  setPickedDue(c.value);
+                }}
               >
                 {c.label}
               </button>
@@ -139,7 +164,10 @@ export default function QuickAddSheet({ Modal, due, projectId, projects, onSave,
                 type="button"
                 className={`qa-chip qa-prio prio-${p.value} ${finalPriority === p.value ? "is-active" : ""}`}
                 aria-pressed={finalPriority === p.value}
-                onClick={() => setPriority(p.value)}
+                onClick={() => {
+                  buzz();
+                  setPriority(p.value);
+                }}
               >
                 <i aria-hidden="true" />
                 {p.label} · {p.name}
@@ -159,7 +187,10 @@ export default function QuickAddSheet({ Modal, due, projectId, projects, onSave,
                 type="button"
                 className={`qa-chip ${project === p.id ? "is-active" : ""}`}
                 aria-pressed={project === p.id}
-                onClick={() => setProject(p.id)}
+                onClick={() => {
+                  buzz();
+                  setProject(p.id);
+                }}
               >
                 {p.name}
               </button>
@@ -167,7 +198,7 @@ export default function QuickAddSheet({ Modal, due, projectId, projects, onSave,
           </div>
         </div>
 
-        <details className="qa-details">
+        <details className="qa-details" open={editing || undefined}>
           <summary>More details</summary>
           <div className="qa-details-body">
             <textarea
@@ -190,15 +221,17 @@ export default function QuickAddSheet({ Modal, due, projectId, projects, onSave,
                   <option value="monthly">Every month</option>
                 </select>
               </label>
-              <label>
-                <span>
-                  <Circle size={14} /> Status
-                </span>
-                <select aria-label="Status" value={status} onChange={(e) => setStatus(e.target.value)}>
-                  <option value="todo">To do</option>
-                  <option value="doing">In progress</option>
-                </select>
-              </label>
+              {!keepsDone && (
+                <label>
+                  <span>
+                    <Circle size={14} /> Status
+                  </span>
+                  <select aria-label="Status" value={status} onChange={(e) => setStatus(e.target.value)}>
+                    <option value="todo">To do</option>
+                    <option value="doing">In progress</option>
+                  </select>
+                </label>
+              )}
               <label>
                 <span>
                   <Tag size={14} /> Tags
@@ -213,11 +246,21 @@ export default function QuickAddSheet({ Modal, due, projectId, projects, onSave,
             </div>
             <div className="subtasks">
               <label className="field-label">
-                Little steps <span>{subs.length}</span>
+                Little steps <span>{subs.filter((s) => s.done).length}/{subs.length}</span>
               </label>
               {subs.map((s) => (
                 <div className="subtask" key={s.id}>
-                  <span>{s.title}</span>
+                  <input
+                    aria-label={`Complete subtask ${s.title}`}
+                    type="checkbox"
+                    checked={s.done}
+                    onChange={(e) =>
+                      setSubs((list) =>
+                        list.map((x) => (x.id === s.id ? { ...x, done: e.target.checked } : x)),
+                      )
+                    }
+                  />
+                  <span className={s.done ? "struck" : ""}>{s.title}</span>
                   <button
                     type="button"
                     className="icon-btn"
@@ -251,14 +294,40 @@ export default function QuickAddSheet({ Modal, due, projectId, projects, onSave,
         </details>
 
         <div className="modal-actions">
-          <button type="button" className="text-btn" onClick={onClose}>
-            Cancel
-          </button>
+          {editing ? (
+            <div className="row">
+              <button
+                type="button"
+                className={`icon-btn ${confirmDelete ? "danger" : ""}`}
+                aria-label={confirmDelete ? "Confirm delete task" : "Delete task"}
+                onClick={() => (confirmDelete ? onDelete(task.id) : setConfirmDelete(true))}
+              >
+                {confirmDelete ? <span>Delete?</span> : <Trash2 size={17} />}
+              </button>
+              <button type="button" className="text-btn" onClick={() => onFocus(task)}>
+                <Play size={14} />
+                Focus
+              </button>
+            </div>
+          ) : (
+            <button type="button" className="text-btn" onClick={onClose}>
+              Cancel
+            </button>
+          )}
           <button className="btn dark" type="submit" disabled={!parsed.title}>
-            Add task
+            {editing ? "Save changes" : "Add task"}
             <ArrowRight size={16} />
           </button>
         </div>
+
+        {saving && (
+          <div className="qa-stamp" aria-hidden="true">
+            <span>
+              <Check size={18} />
+              {editing ? "Saved" : "Added"}
+            </span>
+          </div>
+        )}
       </form>
     </Modal>
   );
