@@ -78,6 +78,7 @@ test("Selected-day quick capture, immediate recurrence completion, celebration a
   await page
     .getByPlaceholder("What would you like to do?")
     .fill("A lovely daily walk");
+  await page.getByText("More details", { exact: true }).click();
   await page.getByLabel("Repeat", { exact: true }).selectOption("daily");
   await page.getByRole("button", { name: "Add task", exact: true }).click();
   await page
@@ -151,6 +152,7 @@ test("Calendar planning and touch-friendly board status changes share the same t
     .getByPlaceholder("What would you like to do?")
     .fill("Calendar to board");
   await page.getByRole("button", { name: "Add task", exact: true }).click();
+  await expect(page.locator(".qa-root")).toHaveCount(0);
   expect((await stored(page)).tasks[0].due).toBe(date);
   await dock(page, "Plan").click();
   await page.getByLabel("Board view").click();
