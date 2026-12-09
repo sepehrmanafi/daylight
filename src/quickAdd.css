@@ -1,0 +1,229 @@
+/* Phone-only "Add a task" sheet. Every rule is scoped to the phone width and the qa-* classes. */
+
+@media (max-width: 767px) {
+  .qa-root {
+    display: grid;
+    gap: 12px;
+    animation: qa-rise 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
+  }
+  .qa-root.is-saving {
+    animation: qa-out 0.26s ease-in forwards;
+  }
+  .qa-root h2 {
+    margin: 0;
+  }
+
+  .qa-live {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    min-height: 26px;
+    align-items: center;
+  }
+  .qa-live-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 2px solid #30372a;
+    background: #fff6cf;
+    color: #30372a;
+    font: 700 12px/1.2 system-ui, sans-serif;
+    box-shadow: 0 2px 0 #30372a;
+    animation: qa-pop 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.4) both;
+  }
+  .qa-live-chip.is-priority {
+    background: #ffe0d2;
+  }
+
+  .qa-group {
+    display: grid;
+    gap: 6px;
+    border: 0;
+    padding: 0;
+    margin: 0;
+  }
+  .qa-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font: 700 12px/1.2 system-ui, sans-serif;
+    opacity: 0.75;
+  }
+  .qa-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .qa-row.qa-scroll {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+  .qa-row.qa-scroll::-webkit-scrollbar {
+    display: none;
+  }
+  .qa-chip {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 40px;
+    padding: 0 14px;
+    border-radius: 999px;
+    border: 2px solid #e7e7dc;
+    background: #ffffff;
+    color: #30372a;
+    font: 700 13px/1 system-ui, sans-serif;
+    white-space: nowrap;
+    cursor: pointer;
+    flex: 0 0 auto;
+    transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+  }
+  .qa-chip.is-active {
+    border-color: #30372a;
+    background: #30372a;
+    color: #fffdf4;
+    animation: qa-bump 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.5);
+  }
+  .qa-chip:active {
+    transform: scale(0.96);
+  }
+  .qa-chip-date {
+    position: relative;
+  }
+  .qa-chip-date input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    width: 100%;
+    cursor: pointer;
+  }
+  .qa-prio i {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #9aa08f;
+  }
+  .qa-prio.prio-high i {
+    background: #e0573a;
+  }
+  .qa-prio.prio-medium i {
+    background: #f2b84b;
+  }
+  .qa-prio.prio-low i {
+    background: #8fbf7a;
+  }
+  .qa-prio.is-active i {
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.35);
+    animation: qa-ring 1.4s ease-out 1;
+  }
+
+  .qa-details {
+    border: 2px solid #e7e7dc;
+    border-radius: 16px;
+    padding: 10px 12px;
+  }
+  .qa-details summary {
+    cursor: pointer;
+    font: 700 13px/1.2 system-ui, sans-serif;
+    color: #30372a;
+    list-style: none;
+  }
+  .qa-details summary::-webkit-details-marker {
+    display: none;
+  }
+  .qa-details summary::after {
+    content: " +";
+  }
+  .qa-details[open] summary::after {
+    content: " –";
+  }
+  .qa-details-body {
+    display: grid;
+    gap: 10px;
+    margin-top: 10px;
+    animation: qa-slide 0.3s ease-out both;
+  }
+
+  .qa-details-body textarea {
+    width: 100%;
+    box-sizing: border-box;
+    border: 2px solid #e7e7dc;
+    border-radius: 12px;
+    padding: 10px 12px;
+    font: 500 15px/1.4 system-ui, sans-serif;
+    resize: none;
+  }
+
+  @keyframes qa-rise {
+    from {
+      transform: translateY(26px);
+      opacity: 0;
+    }
+    to {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+  @keyframes qa-out {
+    to {
+      transform: scale(0.96) translateY(10px);
+      opacity: 0;
+    }
+  }
+  @keyframes qa-pop {
+    from {
+      transform: scale(0.5);
+      opacity: 0;
+    }
+    to {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+  @keyframes qa-bump {
+    0% {
+      transform: scale(0.92);
+    }
+    60% {
+      transform: scale(1.06);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+  @keyframes qa-ring {
+    0% {
+      box-shadow: 0 0 0 0 rgba(48, 55, 42, 0.45);
+    }
+    100% {
+      box-shadow: 0 0 0 10px rgba(48, 55, 42, 0);
+    }
+  }
+  @keyframes qa-slide {
+    from {
+      transform: translateY(-6px);
+      opacity: 0;
+    }
+    to {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .qa-root,
+    .qa-root.is-saving,
+    .qa-live-chip,
+    .qa-chip.is-active,
+    .qa-prio.is-active i,
+    .qa-details-body {
+      animation: none !important;
+    }
+    .qa-chip {
+      transition: none;
+    }
+  }
+}

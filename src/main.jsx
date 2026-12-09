@@ -63,6 +63,7 @@ import ThemePreview from "./ThemePreview.jsx";
 import ProjectArtwork from "./ProjectArtwork.jsx";
 import ZenPulseFocus from "./ZenPulseFocus.jsx";
 import { FocusNoteCard, FocusWeek } from "./FocusRefresh.jsx";
+import QuickAddSheet from "./QuickAddSheet.jsx";
 import { playChime, startAmbientSound, stopAmbientSound } from "./audio.js";
 import "./themes.css";
 import { INTRO_STORAGE_KEY } from "./introConfig.js";
@@ -1608,7 +1609,17 @@ function App() {
         </Modal>
       )}
       <CompletionEffects bursts={celebration.bursts} />
-      {modal?.type === "task" && (
+      {modal?.type === "task" && isMobile && !modal.task && (
+        <QuickAddSheet
+          Modal={Modal}
+          due={modal.due}
+          projectId={modal.projectId}
+          projects={projects}
+          onSave={saveTask}
+          onClose={() => setModal(null)}
+        />
+      )}
+      {modal?.type === "task" && !(isMobile && !modal.task) && (
         <TaskEditor
           task={modal.task}
           due={modal.due}
