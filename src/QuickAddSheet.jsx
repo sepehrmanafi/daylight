@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from "react";
-import { ArrowRight, Calendar, Check, Circle, Flag, LayoutGrid, Play, Plus, Repeat2, Sparkles, Tag, Trash2, X } from "lucide-react";
+import { ArrowRight, Calendar, Check, Circle, Clock, Flag, LayoutGrid, Play, Plus, Repeat2, Sparkles, Tag, Trash2, X } from "lucide-react";
 import { addDaysKey, keyOf, nextWeekKey, parseQuickAdd } from "./quickAddParse.js";
+import { RITUAL_TIMES, suggestTaskTime, taskTime } from "./rituals.js";
 import "./quickAdd.css";
 
 // Phone-only task sheet. Used for adding a new task and for editing an existing one on phones.
@@ -23,6 +24,7 @@ export default function QuickAddSheet({
   due,
   projectId,
   projects,
+  habits = [],
   onSave,
   onDelete,
   onFocus,
@@ -37,6 +39,8 @@ export default function QuickAddSheet({
   const [repeat, setRepeat] = useState(task?.repeat || "none");
   const [status, setStatus] = useState(task?.status === "doing" ? "doing" : "todo");
   const [tagText, setTagText] = useState(task?.tags?.join(", ") || "");
+  // null = the user has not picked a time yet, so the suggestion is used.
+  const [pickedTime, setPickedTime] = useState(editing ? taskTime(task) : null);
   const [subs, setSubs] = useState(task?.subtasks || []);
   const [sub, setSub] = useState("");
   const [saving, setSaving] = useState(false);
@@ -48,6 +52,8 @@ export default function QuickAddSheet({
   const parsed = useMemo(() => parseQuickAdd(title), [title]);
   const finalDue = parsed.due ?? pickedDue;
   const finalPriority = parsed.priority ?? priority;
+  const suggestion = suggestTaskTime(parsed.title, habits);
+  const finalTime = pickedTime ?? suggestion.time;
   const todayKey = keyOf(new Date());
   const tomorrowKey = addDaysKey(1);
   const nextWeek = nextWeekKey();
@@ -83,6 +89,7 @@ export default function QuickAddSheet({
         .map((x) => x.trim().replace(/^#/, ""))
         .filter(Boolean),
       subtasks: subs,
+      timeOfDay: finalTime,
       completedAt:
         finalStatus === "done" ? base.completedAt || Date.now() : null,
     };
@@ -151,6 +158,31 @@ export default function QuickAddSheet({
               />
             </label>
           </div>
+        </div>
+
+        <div className="qa-group" role="group" aria-label="Time of day">
+          <span className="qa-label">
+            <Clock size={14} /> Time of day
+          </span>
+          <div className="qa-row">
+            {RITUAL_TIMES.map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                className={`qa-chip ${finalTime === t.id ? "is-active" : ""}`}
+                aria-pressed={finalTime === t.id}
+                onClick={() => {
+                  buzz();
+                  setPickedTime(t.id);
+                }}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+          {pickedTime === null && suggestion.from && (
+            <span className="quick-hint">Suggested from “{suggestion.from}”</span>
+          )}
         </div>
 
         <div className="qa-group" role="group" aria-label="Priority">

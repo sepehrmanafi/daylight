@@ -1619,6 +1619,7 @@ function App() {
           due={modal.due}
           projectId={modal.projectId}
           projects={projects}
+          habits={habits}
           onSave={saveTask}
           onDelete={deleteTask}
           onFocus={startTaskFocus}
@@ -3091,6 +3092,8 @@ function validWorkspace(d) {
         typeof t.projectId === "string" &&
         typeof t.due === "string" &&
         (!t.due || /^\d{4}-\d{2}-\d{2}$/.test(t.due)) &&
+        (t.timeOfDay === undefined ||
+          RITUAL_TIMES.some((x) => x.id === t.timeOfDay)) &&
         ["todo", "doing", "done"].includes(t.status) &&
         ["high", "medium", "low"].includes(t.priority) &&
         ["none", "daily", "weekly", "monthly"].includes(t.repeat) &&
