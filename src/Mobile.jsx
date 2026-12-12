@@ -31,7 +31,9 @@ import {
   Target,
   FolderOpen,
   ShieldCheck,
+  Sprout,
 } from "lucide-react";
+import { RITUAL_TIMES, ritualTime } from "./rituals.js";
 import "./mobile.css";
 import GlassNav from "./GlassNav.jsx";
 import MoodSpace from "./MoodSpace.jsx";
@@ -864,6 +866,22 @@ function MobileHabits({ data, onModal, onToggle }) {
   const mon = new Date();
   mon.setDate(mon.getDate() - ((mon.getDay() + 6) % 7) + week * 7);
   const days = Array.from({ length: 7 }, (_, i) => offset(i, mon));
+  const lastWeek = Array.from({ length: 7 }, (_, i) => offset(i - 6));
+  const possible = data.habits.length * 7;
+  const recentChecks = data.habits.reduce(
+    (n, h) => n + lastWeek.filter((d) => h.history.includes(d)).length,
+    0,
+  );
+  const plantStage = possible
+    ? Math.min(4, Math.round((recentChecks / possible) * 4))
+    : 0;
+  const plantLines = [
+    "Your little plant is waiting for a first seed.",
+    "A first sprout. Lovely.",
+    "Growing nicely, one day at a time.",
+    "Look at it growing.",
+    "Blooming with you.",
+  ];
   return (
     <div className="m-habits">
       <div className="m-habits-hero">
@@ -879,6 +897,12 @@ function MobileHabits({ data, onModal, onToggle }) {
             Good days.
           </h2>
         </div>
+      </div>
+      <div className="rh-plant" aria-live="polite">
+        <span style={{ "--stage": plantStage }} aria-hidden="true">
+          <Sprout size={18 + plantStage * 5} />
+        </span>
+        <p>{plantLines[plantStage]}</p>
       </div>
       <SectionTitle
         title="Your little rituals"
@@ -905,58 +929,82 @@ function MobileHabits({ data, onModal, onToggle }) {
           <ChevronRight size={18} />
         </button>
       </div>
-      {data.habits.map((h, i) => (
-        <article key={h.id} className="m-habit-item">
-          <button
-            className="m-habit-name"
-            onClick={() => onModal({ type: "habit", habit: h })}
-          >
-            <span
-              style={{ background: ["#e1e9d0", "#e9e0f1", "#f8e8bf"][i % 3] }}
-            >
-              {h.icon === "book" ? (
-                <BookOpen size={20} />
-              ) : h.icon === "coffee" ? (
-                <Coffee size={20} />
-              ) : (
-                <Leaf size={20} />
-              )}
-            </span>
-            <span>
-              <b>{h.title}</b>
-              <small>
-                {h.history.includes(today())
-                  ? "A little win for today."
-                  : "One kind thing for yourself."}
-              </small>
-            </span>
-            <MoreHorizontal size={19} />
-          </button>
-          <div className="m-habit-days">
-            {days.map((d) => (
-              <div key={d}>
-                <span>
-                  {parse(d)
-                    .toLocaleDateString("en", { weekday: "short" })
-                    .slice(0, 1)}
-                </span>
-                <button
-                  disabled={d > today()}
-                  aria-label={`${h.history.includes(d) ? "Uncheck" : "Check"} ${h.title} on ${d}`}
-                  className={h.history.includes(d) ? "checked" : ""}
-                  onClick={() => onToggle(h.id, d)}
-                >
-                  {h.history.includes(d) ? (
-                    <Check size={16} />
-                  ) : (
-                    parse(d).getDate()
-                  )}
-                </button>
-              </div>
-            ))}
-          </div>
-        </article>
-      ))}
+      {RITUAL_TIMES.map((slot) => {
+        const items = data.habits.filter((h) => ritualTime(h) === slot.id);
+        if (!items.length) return null;
+        return (
+          <section key={slot.id} className="rh-group">
+            <h4>{slot.label}</h4>
+            {items.map((h) => {
+              const i = data.habits.indexOf(h);
+              const weekChecks = days.filter(
+                (d) => d <= today() && h.history.includes(d),
+              ).length;
+              return (
+                <article key={h.id} className="m-habit-item">
+                  <button
+                    className="m-habit-name"
+                    onClick={() => onModal({ type: "habit", habit: h })}
+                  >
+                    <span
+                      style={{
+                        background: ["#e1e9d0", "#e9e0f1", "#f8e8bf"][i % 3],
+                      }}
+                    >
+                      {h.icon === "book" ? (
+                        <BookOpen size={20} />
+                      ) : h.icon === "coffee" ? (
+                        <Coffee size={20} />
+                      ) : (
+                        <Leaf size={20} />
+                      )}
+                    </span>
+                    <span>
+                      <b>{h.title}</b>
+                      <small>
+                        {h.history.includes(today())
+                          ? "A little win for today."
+                          : "One kind thing for yourself."}
+                      </small>
+                    </span>
+                    <MoreHorizontal size={19} />
+                  </button>
+                  <div className="m-habit-days">
+                    {days.map((d) => (
+                      <div key={d}>
+                        <span>
+                          {parse(d)
+                            .toLocaleDateString("en", { weekday: "short" })
+                            .slice(0, 1)}
+                        </span>
+                        <button
+                          disabled={d > today()}
+                          aria-label={`${h.history.includes(d) ? "Uncheck" : "Check"} ${h.title} on ${d}`}
+                          className={h.history.includes(d) ? "checked" : ""}
+                          onClick={() => onToggle(h.id, d)}
+                        >
+                          {h.history.includes(d) ? (
+                            <Check size={16} />
+                          ) : (
+                            parse(d).getDate()
+                          )}
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                  <div
+                    className="rh-growth"
+                    role="img"
+                    aria-label={`${weekChecks} of 7 days this week`}
+                  >
+                    <i style={{ "--g": `${Math.round((weekChecks / 7) * 100)}%` }} />
+                  </div>
+                </article>
+              );
+            })}
+          </section>
+        );
+      })}
       {!data.habits.length && (
         <div className="m-empty">
           <Leaf size={30} />

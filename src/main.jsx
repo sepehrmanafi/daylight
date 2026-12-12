@@ -55,7 +55,9 @@ import {
 } from "lucide-react";
 import "./fonts.css";
 import "./style.css";
-import MoodSpace from "./MoodSpace.jsx";
+import MoodSpace, { FEELINGS } from "./MoodSpace.jsx";
+import { RITUAL_TIMES, ritualTime } from "./rituals.js";
+import "./phoneRituals.css";
 import MobileExperience, { MobileBrowse } from "./Mobile.jsx";
 import { useMedia, useTaskCelebration, CompletionEffects } from "./motion.jsx";
 import { THEMES as themes, themeVars, useThemeChrome } from "./themes.js";
@@ -1667,6 +1669,7 @@ function App() {
       {modal?.type === "habit" && (
         <HabitEditor
           habit={modal.habit}
+          phone={isMobile}
           onClose={() => setModal(null)}
           onSave={(h) => {
             update((d) => ({
@@ -1815,6 +1818,11 @@ function App() {
       {modal?.type === "reflection" && (
         <Reflection
           value={data.reflections?.[today()] || ""}
+          phone={isMobile}
+          mood={data.moods?.[today()]}
+          moodDetail={data.moodDetails?.[today()]}
+          onMood={saveMood}
+          recent={data.reflections || {}}
           onClose={() => setModal(null)}
           onSave={(value) => {
             update((d) => ({
@@ -2478,7 +2486,7 @@ function ProjectEditor({ project, onSave, onDelete, onClose }) {
     </Modal>
   );
 }
-function HabitEditor({ habit, onSave, onDelete, onClose }) {
+function HabitEditor({ habit, onSave, onDelete, onClose, phone }) {
   const [h, setH] = useState(
     habit || { id: uid(), title: "", icon: "leaf", history: [] },
   );
@@ -2523,6 +2531,29 @@ function HabitEditor({ habit, onSave, onDelete, onClose }) {
             </button>
           ))}
         </div>
+        {phone && (
+          <>
+            <label className="field-label">When in your day?</label>
+            <div
+              className="rh-time-chips"
+              role="radiogroup"
+              aria-label="When in your day"
+            >
+              {RITUAL_TIMES.map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={ritualTime(h) === t.id}
+                  className={ritualTime(h) === t.id ? "selected" : ""}
+                  onClick={() => setH({ ...h, time: t.id })}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
+          </>
+        )}
         <div className="modal-actions">
           {habit ? (
             <button
@@ -3079,7 +3110,9 @@ function validWorkspace(d) {
         typeof h.id === "string" &&
         typeof h.title === "string" &&
         Array.isArray(h.history) &&
-        h.history.every((x) => typeof x === "string"),
+        h.history.every((x) => typeof x === "string") &&
+        (h.time === undefined ||
+          RITUAL_TIMES.some((t) => t.id === h.time)),
     ) &&
     Array.isArray(d.sessions) &&
     d.sessions.every(
@@ -3367,8 +3400,115 @@ function SettingsModal({
     </Modal>
   );
 }
-function Reflection({ value, onSave, onClose }) {
+const dayOfYear = (dt) =>
+  Math.floor((dt - new Date(dt.getFullYear(), 0, 0)) / 86400000);
+const REFLECTION_PROMPTS = [
+  "What’s one little thing that felt good today?",
+  "What did you handle well, even a little?",
+  "What would you like to let go of tonight?",
+  "Who or what made you smile recently?",
+];
+function Reflection({
+  value,
+  onSave,
+  onClose,
+  phone,
+  mood,
+  moodDetail,
+  onMood,
+  recent,
+}) {
   const [text, setText] = useState(value);
+  const [promptIndex, setPromptIndex] = useState(
+    () => dayOfYear(new Date()) % REFLECTION_PROMPTS.length,
+  );
+  if (phone) {
+    const past = Object.entries(recent || {})
+      .filter(([d, t]) => d !== today() && t)
+      .sort(([a], [b]) => (a < b ? 1 : -1))
+      .slice(0, 3);
+    return (
+      <Modal title="A moment for yourself" onClose={onClose}>
+        <div className="rf-phone">
+          <p className="rf-lead">Let a little sunshine in.</p>
+          <div
+            className="rf-moods"
+            role="radiogroup"
+            aria-label="How do you feel today?"
+          >
+            {FEELINGS.map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                role="radio"
+                aria-checked={mood === f.id}
+                className={mood === f.id ? "selected" : ""}
+                style={{ "--mood": f.color, "--mood-ink": f.ink }}
+                onClick={() =>
+                  onMood(
+                    {
+                      mood: f.id,
+                      note: moodDetail?.note || "",
+                      tags: moodDetail?.tags || [],
+                      at: Date.now(),
+                    },
+                    today(),
+                  )
+                }
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
+          <div className="rf-prompt">
+            <span>Today’s question</span>
+            <h3>{REFLECTION_PROMPTS[promptIndex]}</h3>
+            <button
+              type="button"
+              onClick={() =>
+                setPromptIndex((i) => (i + 1) % REFLECTION_PROMPTS.length)
+              }
+            >
+              Another question
+            </button>
+          </div>
+          <textarea
+            aria-label="Today's reflection"
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            placeholder="Optional. Write as much or as little as you like."
+            rows={4}
+            maxLength={3000}
+          />
+          {past.length > 0 && (
+            <div className="rf-recent" aria-label="Recent moments">
+              <span>Recent moments</span>
+              {past.map(([d, t]) => (
+                <p key={d}>
+                  <b>
+                    {parseDate(d).toLocaleDateString("en", {
+                      month: "short",
+                      day: "numeric",
+                    })}
+                  </b>
+                  {t.length > 90 ? `${t.slice(0, 90)}…` : t}
+                </p>
+              ))}
+            </div>
+          )}
+          <div className="rf-actions">
+            <button type="button" className="text-btn" onClick={onClose}>
+              Not today
+            </button>
+            <button className="btn dark" onClick={() => onSave(text)}>
+              Keep this moment
+              <Heart size={16} />
+            </button>
+          </div>
+        </div>
+      </Modal>
+    );
+  }
   return (
     <Modal title="A moment for yourself" onClose={onClose}>
       <img
