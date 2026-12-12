@@ -158,14 +158,14 @@
   }
 
   .qa-details {
-    border: 2px solid #e7e7dc;
+    border: 2px solid var(--ui-line, #e7e7dc);
     border-radius: 16px;
     padding: 10px 12px;
   }
   .qa-details summary {
     cursor: pointer;
     font: 700 13px/1.2 system-ui, sans-serif;
-    color: #30372a;
+    color: var(--ui-text, #30372a);
     list-style: none;
   }
   .qa-details summary::-webkit-details-marker {
@@ -284,5 +284,16 @@
     .qa-chip {
       transition: none;
     }
+  }
+}
+
+/* Phone-only: the task title field becomes a soft rounded field instead of a hard underline. */
+@media (max-width: 767px) {
+  .mobile-app.app[data-theme] .modal .task-title-input.qa-title {
+    border: 0;
+    border-radius: 18px;
+    background: var(--ui-soft, #f6f1e4);
+    padding: 14px 16px;
+    margin-top: 4px;
   }
 }
