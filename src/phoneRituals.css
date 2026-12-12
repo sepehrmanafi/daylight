@@ -1,0 +1,154 @@
+/* Phone-only: rituals page (time groups, growth bars, plant) and the reflection sheet. */
+@media (max-width: 767px) {
+  .rh-plant {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 4px 0 18px;
+    padding: 12px 14px;
+    border-radius: 18px;
+    background: var(--ui-soft, #f3efe0);
+  }
+  .rh-plant > span {
+    width: 52px;
+    height: 52px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--ui-surface, #ffffff);
+    color: var(--ui-strong, #5f7a4a);
+    transition: transform 300ms ease-out;
+  }
+  .rh-plant p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--ui-muted, #6b6f5e);
+  }
+  .rh-group h4 {
+    margin: 18px 0 8px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ui-muted, #6b6f5e);
+  }
+  .rh-growth {
+    height: 4px;
+    margin: 10px 2px 2px;
+    border-radius: 999px;
+    background: var(--ui-line, #e5e5da);
+    overflow: hidden;
+  }
+  .rh-growth i {
+    display: block;
+    height: 100%;
+    width: var(--g, 0%);
+    border-radius: 999px;
+    background: var(--ui-strong, #7e9662);
+    transition: width 300ms ease-out;
+  }
+  .rh-time-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 6px 0 4px;
+  }
+  .rh-time-chips button {
+    padding: 9px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--ui-line, #dfe5d3);
+    background: transparent;
+    color: var(--ui-text, #263526);
+    font: 600 13px/1 system-ui, sans-serif;
+  }
+  .rh-time-chips button.selected {
+    background: var(--ui-selected, #e8efdc);
+    border-color: transparent;
+  }
+
+  .rf-phone .rf-lead {
+    margin: 0 0 10px;
+    font-size: 15px;
+    color: var(--ui-muted, #6b6f5e);
+  }
+  .rf-moods {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .rf-moods button {
+    padding: 10px 0;
+    border: 0;
+    border-radius: 14px;
+    background: var(--mood);
+    color: var(--mood-ink);
+    font: 700 12px/1 system-ui, sans-serif;
+    opacity: 0.6;
+  }
+  .rf-moods button.selected {
+    opacity: 1;
+    outline: 2px solid var(--mood-ink);
+    outline-offset: 2px;
+  }
+  .rf-prompt {
+    margin: 14px 0 10px;
+    padding: 14px;
+    border-radius: 18px;
+    background: var(--ui-soft, #f6f1e4);
+  }
+  .rf-prompt > span {
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ui-muted, #6b6f5e);
+  }
+  .rf-prompt h3 {
+    margin: 6px 0 8px;
+    font-size: 18px;
+    line-height: 1.25;
+    color: var(--ui-text, #263526);
+  }
+  .rf-prompt button {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: 600 12px/1.2 system-ui, sans-serif;
+    color: var(--ui-strong, #5f7a4a);
+    text-decoration: underline;
+  }
+  .rf-recent {
+    display: grid;
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .rf-recent > span {
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ui-muted, #6b6f5e);
+  }
+  .rf-recent p {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.4;
+  }
+  .rf-recent b {
+    display: block;
+    font-size: 11px;
+    color: var(--ui-muted, #6b6f5e);
+  }
+  .rf-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 14px;
+  }
+}
+
+@media (max-width: 767px) and (prefers-reduced-motion: reduce) {
+  .rh-plant > span,
+  .rh-growth i {
+    transition: none;
+  }
+}

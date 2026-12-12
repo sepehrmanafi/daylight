@@ -815,7 +815,7 @@
   .m-journal-tile {
     padding: 0;
     position: relative;
-    border-radius: 20px;
+    border-radius: 28px;
     overflow: hidden;
     text-align: left;
     background: #f5dda0;
@@ -862,7 +862,7 @@
     color: #69704b;
   }
   .m-ritual-tile {
-    border-radius: 20px;
+    border-radius: 28px;
     background: #e3e9d1;
     padding: 17px 15px;
     text-align: left;
