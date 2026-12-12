@@ -3170,3 +3170,95 @@
   border: none;
   box-shadow: 0 2px 8px rgba(0,0,0,0.15);
 }
+
+/* Phone-only: "A moment for you" cards. Calmer entrance, readable links, no overlap. */
+@media (max-width: 767px) {
+  .m-journal-tile {
+    animation: moment-tile-in 260ms ease-out both;
+  }
+  .m-ritual-tile {
+    animation: moment-tile-in 260ms ease-out 60ms both;
+  }
+  .m-journal-tile > div > span {
+    font-size: 10px;
+  }
+  .m-journal-tile small {
+    font-size: 11px;
+    padding: 8px 11px;
+  }
+  .m-ritual-tile > .tiny-art {
+    top: -6px;
+    right: -16px;
+    bottom: auto;
+    width: 72px;
+    opacity: 0.6;
+  }
+  .m-ritual-bar {
+    display: block;
+    height: 5px;
+    margin-top: 16px;
+    border-radius: 999px;
+    background: var(--ui-line, #ced9b9aa);
+    overflow: hidden;
+    position: relative;
+    z-index: 2;
+  }
+  .m-ritual-bar::after {
+    content: "";
+    display: block;
+    height: 100%;
+    width: var(--p, 0%);
+    border-radius: 999px;
+    background: #7e9662;
+    transition: width 300ms ease-out;
+  }
+  .m-ritual-tile > span {
+    margin-top: 12px;
+  }
+}
+
+@keyframes moment-tile-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (max-width: 767px) and (prefers-reduced-motion: reduce) {
+  .m-journal-tile,
+  .m-ritual-tile,
+  .m-ritual-bar::after {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* Phone-only: project cards show the real cover photo edge to edge (no dark art layer, no blend). */
+@media (max-width: 767px) {
+  .m-project-wide {
+    padding: 0;
+    gap: 0;
+  }
+  .m-project-wide .project-photo-wrapper {
+    margin: 0;
+    padding: 0;
+    width: 40%;
+    background: none;
+  }
+  .m-project-wide .project-photo-wrapper > .project-svg-art {
+    display: none;
+  }
+  .m-project-wide .project-photo-wrapper img,
+  .app.theme-midnight .m-project-wide .project-photo-wrapper img {
+    mix-blend-mode: normal;
+    opacity: 1;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+}

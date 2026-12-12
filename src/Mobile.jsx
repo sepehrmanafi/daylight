@@ -389,6 +389,13 @@ function MobileHome({
         { high: 0, medium: 1, low: 2 }[b.priority],
     );
   const active = planned.filter((t) => t.status !== "done");
+  const ritualsTotal = data.habits.length;
+  const ritualsDone = data.habits.filter((h) =>
+    h.history.includes(today()),
+  ).length;
+  const ritualsPct = ritualsTotal
+    ? Math.round((ritualsDone / ritualsTotal) * 100)
+    : 0;
   return (
     <div className="m-home">
       <HomeWinsCard
@@ -499,9 +506,13 @@ function MobileHome({
             <br />
             one day at a time.
           </p>
+          <i
+            className="m-ritual-bar"
+            style={{ "--p": `${ritualsPct}%` }}
+            aria-hidden="true"
+          />
           <span>
-            {data.habits.filter((h) => h.history.includes(today())).length}/
-            {data.habits.length}
+            {ritualsTotal ? `${ritualsDone}/${ritualsTotal}` : "Start a little ritual"}
             <ArrowUpRight size={16} />
           </span>
           <TinyArt type={2} />
@@ -592,7 +603,7 @@ function MobileTasks({
       {project && (
         <div className="m-project-hero" style={{ background: project.color }}>
           <ProjectArtwork name={project.name} color={project.color} />
-          <img src={photo(project.image)} alt={`${project.name} inspiration`} />
+          <img src={photo(projectPhoto(project.name))} alt={`${project.name} inspiration`} />
           <div className="m-project-hero-badge">
             <button
               type="button"
