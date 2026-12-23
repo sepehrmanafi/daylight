@@ -87,8 +87,9 @@ test("Selected-day quick capture, immediate recurrence completion, celebration a
   let d = await stored(page);
   expect(d.tasks.filter((t) => t.status === "done")).toHaveLength(1);
   expect(d.tasks).toHaveLength(2);
-  await expect(page.locator(".completion-burst")).toHaveCount(1);
-  await expect(page.locator(".just-completed")).toHaveCount(1);
+  // Phone shows no confetti or celebration burst when a task is completed.
+  await expect(page.locator(".completion-burst")).toHaveCount(0);
+  await expect(page.locator(".just-completed")).toHaveCount(0);
   await page.getByRole("button", { name: "Undo", exact: true }).click();
   d = await stored(page);
   expect(d.tasks).toHaveLength(1);
@@ -174,19 +175,17 @@ test("Reduced motion and solid-glass preferences preserve function and persist",
   await expect(page.locator(".completion-burst")).toHaveCount(0);
   await expect(page.locator(".just-completed")).toHaveCount(0);
   await page.getByLabel("Open profile settings").click();
-  await page.getByRole("checkbox", { name: /Solid mobile navigation/ }).check();
-  await page
-    .getByRole("checkbox", { name: /Celebrate the little wins/ })
-    .uncheck();
-  await page.getByRole("button", { name: "Save preferences" }).click();
-  await expect(page.locator(".solid-glass")).toHaveCount(1);
-  await expect(page.locator(".less-motion")).toHaveCount(1);
+  await expect(page.getByRole("button", { name: "Save preferences" })).toHaveCount(0);
+  await expect(page.getByRole("checkbox", { name: /Solid mobile navigation/ })).toHaveCount(0);
+  await expect(page.getByRole("checkbox", { name: /Celebrate the little wins/ })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Replay intro" })).toHaveCount(0);
+  await page.getByLabel("Your name").fill("Sepehr M");
+  await expect.poll(async () => (await stored(page)).profile.name).toBe("Sepehr M");
+  await page.getByLabel("Close dialog").click();
   await page.reload();
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await expect(page.locator(".solid-glass")).toHaveCount(1);
   await page.locator(".m-task-card .m-task-check").first().click();
   await expect(page.locator(".completion-burst")).toHaveCount(0);
-  expect((await stored(page)).profile.celebrations).toBe(false);
 });
 test("Bottom sheets lock the background, retain focus, use readable fields and reset safely", async ({
   page,

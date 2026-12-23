@@ -469,7 +469,7 @@ function App() {
   const [previewTheme, setPreviewTheme] = useState(null);
   const activeTheme = previewTheme || data?.profile?.theme;
   useThemeChrome(activeTheme);
-  const celebration = useTaskCelebration(data?.profile?.celebrations !== false);
+  const celebration = useTaskCelebration(!isMobile && data?.profile?.celebrations !== false);
 
   const toastTimer = useRef();
   const notify = (text, action = null) => {
@@ -1719,6 +1719,15 @@ function App() {
             setModal(null);
           }}
           onClose={() => setModal(null)}
+          onAutoSave={(p) => {
+            const focusChanged = p.focus !== data.profile.focus;
+            update((d) => ({ ...d, profile: p }));
+            if (focusChanged && !timer.running)
+              setTimer((t) => ({
+                ...t,
+                remaining: (t.mode === "break" ? 5 : p.focus) * 60,
+              }));
+          }}
           onSave={(p) => {
             update((d) => ({ ...d, profile: p }));
             if (!timer.running)
@@ -3127,6 +3136,7 @@ function SettingsModal({
   onClose,
   onReplayIntro,
   onSave,
+  onAutoSave,
   onImport,
   notify,
   onThemePreview,
@@ -3164,6 +3174,33 @@ function SettingsModal({
     }
     e.target.value = "";
   }
+  const savedName = data.profile.name;
+  const [savedTick, setSavedTick] = useState(0);
+  // Phone: every change is saved at once. The name keeps the last saved value while empty.
+  function change(next) {
+    setP(next);
+    if (!phone || !onAutoSave) return;
+    onAutoSave({ ...next, name: next.name.trim() || savedName });
+    setSavedTick((n) => n + 1);
+  }
+  if (phone)
+    return (
+      <Modal title="Settings and preferences" onClose={onClose}>
+        <PhoneSettingsBody
+          p={p}
+          change={change}
+          savedName={savedName}
+          savedTick={savedTick}
+          exportData={exportData}
+          readFile={readFile}
+          fileRef={fileRef}
+          error={error}
+          incoming={incoming}
+          setIncoming={setIncoming}
+          onImport={onImport}
+        />
+      </Modal>
+    );
   return (
     <Modal title="Settings and preferences" onClose={onClose}>
       <h2>Your space, your way.</h2>
@@ -3389,6 +3426,195 @@ function SettingsModal({
         </div>
       </form>
     </Modal>
+  );
+}
+function PhoneSettingsBody({
+  p,
+  change,
+  savedName,
+  savedTick,
+  exportData,
+  readFile,
+  fileRef,
+  error,
+  incoming,
+  setIncoming,
+  onImport,
+}) {
+  const [flash, setFlash] = useState(false);
+  useEffect(() => {
+    if (!savedTick) return undefined;
+    setFlash(true);
+    const t = setTimeout(() => setFlash(false), 1300);
+    return () => clearTimeout(t);
+  }, [savedTick]);
+  const name = p.name.trim();
+  const goals = [
+    [3, "Easy does it"],
+    [5, "A steady flow"],
+    [8, "Feeling ambitious"],
+  ];
+  const focusLengths = [15, 25, 50];
+  const routines = ["Morning", "Afternoon", "Evening", "Anytime"];
+  return (
+    <div className="ps">
+      <header className="ps-head">
+        <div className="ps-avatar" aria-hidden="true">
+          {name ? name[0].toUpperCase() : "?"}
+        </div>
+        <div className="ps-head-text">
+          <h2>Your space</h2>
+          <span
+            className={`ps-saved ${flash ? "on" : ""}`}
+            role="status"
+            aria-live="polite"
+          >
+            <Check size={13} />
+            Saved
+          </span>
+        </div>
+      </header>
+
+      <section className="ps-card" aria-label="Profile">
+        <label className="ps-label" htmlFor="ps-name">
+          What should we call you?
+        </label>
+        <input
+          id="ps-name"
+          className="ps-input"
+          aria-label="Your name"
+          value={p.name}
+          maxLength={35}
+          onChange={(e) => change({ ...p, name: e.target.value })}
+        />
+        {!name && (
+          <p className="ps-hint">We’ll keep “{savedName}” until you add a new name.</p>
+        )}
+      </section>
+
+      <section className="ps-card" aria-label="Daily goal and focus">
+        <span className="ps-label" id="ps-goal-l">Daily task goal</span>
+        <div className="ps-seg ps-seg-3" role="radiogroup" aria-labelledby="ps-goal-l">
+          {goals.map(([n, label]) => (
+            <button
+              key={n}
+              type="button"
+              role="radio"
+              aria-checked={p.goal === n}
+              className={p.goal === n ? "on" : ""}
+              onClick={() => change({ ...p, goal: n })}
+            >
+              <b>{n} tasks</b>
+              <small>{label}</small>
+            </button>
+          ))}
+        </div>
+        <span className="ps-label" id="ps-focus-l">Focus session</span>
+        <div className="ps-seg ps-seg-3" role="radiogroup" aria-labelledby="ps-focus-l">
+          {focusLengths.map((n) => (
+            <button
+              key={n}
+              type="button"
+              role="radio"
+              aria-checked={p.focus === n}
+              className={p.focus === n ? "on" : ""}
+              onClick={() => change({ ...p, focus: n })}
+            >
+              <b>{n}</b>
+              <small>minutes</small>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <section className="ps-card" aria-label="Focus moment">
+        <span className="ps-label" id="ps-routine-l">Your focus moment</span>
+        <div className="ps-seg ps-seg-2" role="radiogroup" aria-labelledby="ps-routine-l">
+          {routines.map((r) => (
+            <button
+              key={r}
+              type="button"
+              role="radio"
+              aria-checked={(p.routine || "Anytime") === r}
+              className={(p.routine || "Anytime") === r ? "on" : ""}
+              onClick={() => change({ ...p, routine: r })}
+            >
+              <b>{r}</b>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <section className="ps-card" aria-label="Appearance">
+        <span className="ps-label">Your everyday palette</span>
+        <div className="ps-themes">
+          {Object.entries(themes).map(([id, t]) => (
+            <button
+              type="button"
+              key={id}
+              className={p.theme === id ? "on" : ""}
+              data-theme-option={id}
+              aria-label={t.name}
+              aria-pressed={p.theme === id}
+              style={{
+                background: t.mode === "dark" ? "#242938" : t.color,
+                color: t.mode === "dark" ? "#f0edf5" : "#352d33",
+              }}
+              onClick={() => change({ ...p, theme: id })}
+            >
+              {t.name}
+              {p.theme === id && <Check size={15} />}
+            </button>
+          ))}
+        </div>
+        <ThemePreview value={p.theme} />
+      </section>
+
+      <section className="ps-card" aria-label="Your data">
+        <span className="ps-label">Your data</span>
+        <p className="ps-small">Saved on this device. Export a backup now and then.</p>
+        <div className="ps-actions">
+          <button className="ps-btn" type="button" onClick={exportData}>
+            <Download size={16} />
+            Export backup
+          </button>
+          <button className="ps-btn" type="button" onClick={() => fileRef.current.click()}>
+            <Upload size={16} />
+            Restore backup
+          </button>
+          <input
+            type="file"
+            accept=".json,application/json"
+            ref={fileRef}
+            hidden
+            onChange={readFile}
+          />
+        </div>
+        {error && (
+          <p className="error-text" role="alert">
+            {error}
+          </p>
+        )}
+        {incoming && (
+          <div className="restore-confirm">
+            <b>Replace this workspace?</b>
+            <p>
+              This backup contains {incoming.tasks.length} tasks and{" "}
+              {incoming.projects.length} projects. Export your current workspace
+              first; restoring replaces it.
+            </p>
+            <div className="ps-actions">
+              <button type="button" className="ps-btn dark" onClick={() => onImport(incoming)}>
+                Yes, restore backup
+              </button>
+              <button type="button" className="text-btn" onClick={() => setIncoming(null)}>
+                Cancel
+              </button>
+            </div>
+          </div>
+        )}
+      </section>
+    </div>
   );
 }
 const dayOfYear = (dt) =>

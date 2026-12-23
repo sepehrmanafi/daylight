@@ -108,20 +108,28 @@ for (const width of [390, 1440])
     const initial = await stored(page);
     await page.getByLabel("Open profile settings").click();
     await page.locator("[data-theme-option=midnight]").click();
-    await expect(page.locator(".app")).toHaveAttribute(
-      "data-theme",
-      "midnight",
-    );
-    expect((await stored(page)).profile.theme).toBe("sunshine");
-    await page.keyboard.press("Escape");
-    await expect(page.locator(".app")).toHaveAttribute(
-      "data-theme",
-      "sunshine",
-    );
-    await expect(page.locator("html")).toHaveCSS("color-scheme", "light");
-    await page.getByLabel("Open profile settings").click();
-    await page.locator("[data-theme-option=midnight]").click();
-    await page.getByRole("button", { name: "Save preferences" }).click();
+    if (width === 390) {
+      // Phone saves every change at once: no preview and no Save button.
+      await expect(page.getByRole("button", { name: "Save preferences" })).toHaveCount(0);
+      await expect
+        .poll(async () => (await stored(page)).profile.theme)
+        .toBe("midnight");
+    } else {
+      await expect(page.locator(".app")).toHaveAttribute(
+        "data-theme",
+        "midnight",
+      );
+      expect((await stored(page)).profile.theme).toBe("sunshine");
+      await page.keyboard.press("Escape");
+      await expect(page.locator(".app")).toHaveAttribute(
+        "data-theme",
+        "sunshine",
+      );
+      await expect(page.locator("html")).toHaveCSS("color-scheme", "light");
+      await page.getByLabel("Open profile settings").click();
+      await page.locator("[data-theme-option=midnight]").click();
+      await page.getByRole("button", { name: "Save preferences" }).click();
+    }
     await page.reload();
     await expect(page.locator(".app")).toHaveAttribute(
       "data-theme",
@@ -133,9 +141,10 @@ for (const width of [390, 1440])
     await page.getByLabel("Open profile settings").click();
     await page.locator("[data-theme-option=blossom]").click();
     await page.getByLabel("Close dialog").click();
+    // Phone saves each tap at once, so closing keeps blossom; desktop reverts to the saved theme.
     await expect(page.locator(".app")).toHaveAttribute(
       "data-theme",
-      "midnight",
+      width === 390 ? "blossom" : "midnight",
     );
   });
 test("Midnight round-trips in a backup; restore overrides unsaved theme previews", async ({
