@@ -480,3 +480,385 @@
   from { transform: scaleX(0); }
   to { transform: scaleX(1); }
 }
+
+/* Phone-only: the add/edit ritual sheet (PhoneHabitEditor). Desktop keeps HabitEditor. */
+@media (max-width: 767px) {
+  .ph-habit {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    min-width: 0;
+  }
+  .ph-habit > * {
+    min-width: 0;
+  }
+  .ph-habit-hero {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .ph-habit-hero h2 {
+    margin: 0;
+    font-size: 22px;
+    line-height: 1.15;
+    letter-spacing: -0.4px;
+    color: var(--ui-text, #263526);
+  }
+  .ph-habit-hero p {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: var(--ui-muted, #6b6f5e);
+  }
+  .ph-habit-badge {
+    flex: none;
+    width: 60px;
+    height: 60px;
+    display: grid;
+    place-items: center;
+    border-radius: 20px;
+    background: var(--ui-soft, #eef3e2);
+    color: var(--ui-strong, #5f7a4a);
+  }
+  .ph-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ui-muted, #6b6f5e);
+  }
+  .ph-habit-suggest-row {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 6px 2px 8px;
+    margin-top: 6px;
+    scrollbar-width: none;
+  }
+  .ph-habit-suggest-row::-webkit-scrollbar {
+    display: none;
+  }
+  .ph-habit-suggest-row button {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--ui-line, #dfe5d3);
+    background: var(--ui-surface, #ffffff);
+    color: var(--ui-text, #263526);
+    font: 600 12px/1 system-ui, sans-serif;
+    white-space: nowrap;
+  }
+  .ph-habit-suggest-row button.is-on {
+    background: var(--ui-selected, #e8efdc);
+    border-color: transparent;
+  }
+  .ph-habit-field {
+    position: relative;
+  }
+  .ph-habit-field input {
+    width: 100%;
+    box-sizing: border-box;
+    padding-right: 56px;
+  }
+  .ph-habit-field small {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 11px;
+    color: var(--ui-muted, #6b6f5e);
+    pointer-events: none;
+  }
+  .ph-habit-icons {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .ph-habit-icons button {
+    display: grid;
+    justify-items: center;
+    gap: 5px;
+    padding: 10px 2px 8px;
+    border-radius: 16px;
+    border: 1px solid var(--ui-line, #dfe5d3);
+    background: var(--ui-surface, #ffffff);
+    color: var(--ui-muted, #6b6f5e);
+    font: 600 10px/1 system-ui, sans-serif;
+  }
+  .ph-habit-icons button.is-on {
+    color: var(--ui-strong, #5f7a4a);
+    background: var(--ui-selected, #e8efdc);
+    border-color: transparent;
+    box-shadow: 0 0 0 2px var(--ui-strong, #7e9662) inset;
+  }
+  .ph-habit-times {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr));
+    padding: 4px;
+    border-radius: 999px;
+    background: var(--ui-soft, #f3efe0);
+  }
+  .ph-habit-thumb {
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    left: 4px;
+    width: calc((100% - 8px) / var(--n, 4));
+    border-radius: 999px;
+    background: var(--ui-surface, #ffffff);
+    box-shadow: 0 2px 8px rgba(40, 50, 30, 0.12);
+    transform: translateX(calc(var(--i, 0) * 100%));
+    transition: transform 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .ph-habit-times button {
+    position: relative;
+    z-index: 1;
+    padding: 10px 0;
+    border: 0;
+    background: none;
+    color: var(--ui-muted, #6b6f5e);
+    font: 700 12px/1 system-ui, sans-serif;
+  }
+  .ph-habit-times button.is-on {
+    color: var(--ui-text, #263526);
+  }
+  .ph-habit-preview {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: 18px;
+    background: var(--ui-soft, #f6f1e4);
+  }
+  .ph-habit-preview-icon {
+    flex: none;
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    border-radius: 14px;
+    background: var(--ui-surface, #ffffff);
+    color: var(--ui-strong, #5f7a4a);
+  }
+  .ph-habit-preview b {
+    display: block;
+    font-size: 14px;
+    color: var(--ui-text, #263526);
+  }
+  .ph-habit-preview small {
+    display: block;
+    margin-top: 2px;
+    font-size: 11px;
+    color: var(--ui-muted, #6b6f5e);
+  }
+  .ph-habit-note {
+    margin: 0;
+    font-size: 11px;
+    text-align: center;
+    color: var(--ui-muted, #6b6f5e);
+  }
+  .ph-habit-stamp {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+    border-radius: 24px;
+    background: rgba(255, 255, 255, 0.55);
+  }
+  .ph-habit-stamp span {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 18px;
+    border-radius: 999px;
+    background: var(--ui-strong, #5f7a4a);
+    color: #fff;
+    font: 700 14px/1 system-ui, sans-serif;
+  }
+
+  /* Rituals page: closing card at the bottom. */
+  .rh-closing {
+    position: relative;
+    margin: 22px 0 10px;
+    padding: 22px 18px 20px;
+    border-radius: 24px;
+    overflow: hidden;
+    text-align: center;
+    background: linear-gradient(160deg, var(--ui-soft, #f6f1e4), var(--ui-surface, #ffffff));
+    border: 1px solid var(--ui-line, #e7e2cf);
+  }
+  .rh-cl-leaf {
+    position: absolute;
+    color: var(--ui-strong, #7e9662);
+    opacity: 0.35;
+  }
+  .rh-cl-leaf.l1 { left: 14px; top: 16px; }
+  .rh-cl-leaf.l2 { right: 22px; top: 40px; }
+  .rh-cl-leaf.l3 { right: 36px; bottom: 96px; }
+  .rh-closing-badge {
+    display: inline-grid;
+    width: 46px;
+    height: 46px;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--ui-surface, #ffffff);
+    color: var(--ui-strong, #5f7a4a);
+  }
+  .rh-closing-line {
+    margin: 12px 0 6px;
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ui-muted, #6b6f5e);
+  }
+  .rh-closing h4 {
+    margin: 0;
+    font-size: 19px;
+    letter-spacing: -0.3px;
+    color: var(--ui-text, #263526);
+  }
+  .rh-closing > p {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: var(--ui-muted, #6b6f5e);
+  }
+  .rh-closing-week {
+    margin-top: 12px !important;
+    font-size: 12px !important;
+  }
+  .rh-closing-add {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 16px;
+    padding: 13px 20px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--ui-strong, #5f7a4a);
+    color: #fff;
+    font: 700 14px/1 system-ui, sans-serif;
+  }
+}
+
+@media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
+  /* Editor: parts arrive one by one; picks pop; the preview updates; save shows a stamp. */
+  .ph-habit > * {
+    animation: rh-rise 460ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .ph-habit > :nth-child(2) { animation-delay: 60ms; }
+  .ph-habit > :nth-child(3) { animation-delay: 120ms; }
+  .ph-habit > :nth-child(4) { animation-delay: 180ms; }
+  .ph-habit > :nth-child(5) { animation-delay: 240ms; }
+  .ph-habit > :nth-child(6) { animation-delay: 300ms; }
+  .ph-habit > :nth-child(7) { animation-delay: 360ms; }
+  .ph-habit > :nth-child(8) { animation-delay: 420ms; }
+  .ph-habit-badge {
+    animation: rh-pop 520ms cubic-bezier(0.2, 0.9, 0.3, 1.3);
+  }
+  .ph-habit-suggest-row button {
+    animation: rh-rise 380ms ease-out both;
+    animation-delay: calc(var(--k, 0) * 40ms + 120ms);
+    transition: transform 150ms ease-out, background 200ms;
+  }
+  .ph-habit-suggest-row button:active,
+  .ph-habit-icons button:active {
+    transform: scale(0.92);
+  }
+  .ph-habit-suggest-row button.is-on {
+    animation: rh-pop 420ms cubic-bezier(0.2, 0.9, 0.3, 1.3);
+  }
+  .ph-habit-icons button {
+    transition: transform 180ms ease-out, background 200ms, color 200ms;
+  }
+  .ph-habit-icons button.is-on {
+    animation: rh-pop 420ms cubic-bezier(0.2, 0.9, 0.3, 1.3);
+  }
+  .ph-habit-icons button.is-on svg {
+    animation: rh-sway 1.6s ease-in-out 2;
+  }
+  .ph-habit-field input {
+    transition: box-shadow 220ms ease-out;
+  }
+  .ph-habit-field input:focus {
+    box-shadow: 0 0 0 4px rgba(126, 150, 98, 0.22);
+  }
+  .ph-habit-times button {
+    transition: color 260ms;
+  }
+  .ph-habit-preview {
+    transition: transform 240ms ease-out;
+  }
+  .ph-habit-preview-icon {
+    animation: rh-pop 420ms cubic-bezier(0.2, 0.9, 0.3, 1.3);
+  }
+  .ph-habit-stamp {
+    animation: rh-fade-in 720ms ease-out both;
+  }
+  .ph-habit-stamp span {
+    animation: rh-stamp 720ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+  }
+  .ph-habit .modal-actions button:not(:disabled):active {
+    transform: scale(0.96);
+  }
+  .ph-habit .btn.dark:not(:disabled) {
+    animation: rh-glow 2.4s ease-out infinite;
+  }
+
+  /* Rituals page closing card. */
+  .rh-closing {
+    animation: rh-rise 560ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .rh-closing::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.5) 50%, transparent 70%);
+    background-size: 220% 100%;
+    animation: rh-shine 5s ease-in-out infinite;
+    pointer-events: none;
+  }
+  .rh-cl-leaf.l1 { animation: rh-float 5s ease-in-out infinite; }
+  .rh-cl-leaf.l2 { animation: rh-float 6.5s ease-in-out -1.5s infinite; }
+  .rh-cl-leaf.l3 { animation: rh-sway 4.2s ease-in-out -2s infinite; transform-origin: 50% 100%; }
+  .rh-closing-badge {
+    animation: rh-breathe 4s ease-in-out infinite;
+  }
+  .rh-closing-line,
+  .rh-closing h4,
+  .rh-closing > p {
+    animation: rh-fade-up 620ms ease-out both;
+  }
+  .rh-closing h4 { animation-delay: 120ms; }
+  .rh-closing > p:nth-of-type(1) { animation-delay: 200ms; }
+  .rh-closing-week { animation-delay: 280ms !important; }
+  .rh-closing-add {
+    animation: rh-fade-up 620ms ease-out 360ms both;
+    transition: transform 150ms ease-out;
+  }
+  .rh-closing-add:active {
+    transform: scale(0.94);
+  }
+}
+
+@keyframes rh-nudge {
+  0% { transform: translateY(0); }
+  40% { transform: translateY(-3px); }
+  100% { transform: translateY(0); }
+}
+@keyframes rh-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes rh-stamp {
+  0% { opacity: 0; transform: scale(0.6); }
+  55% { opacity: 1; transform: scale(1.08); }
+  100% { opacity: 1; transform: scale(1); }
+}

@@ -15,8 +15,6 @@ import {
   Sun,
   Sparkles,
   Leaf,
-  BookOpen,
-  Coffee,
   LayoutGrid,
   Inbox,
   CheckCheck,
@@ -40,6 +38,7 @@ import {
   plantStage,
   ritualTime,
 } from "./rituals.js";
+import { ritualIcon } from "./ritualIcons.js";
 import "./mobile.css";
 import GlassNav from "./GlassNav.jsx";
 import MoodSpace from "./MoodSpace.jsx";
@@ -879,9 +878,8 @@ function MobileCalendar({
   );
 }
 function RitualGlyph({ habit, size = 20 }) {
-  if (habit.icon === "book") return <BookOpen size={size} />;
-  if (habit.icon === "coffee") return <Coffee size={size} />;
-  return <Leaf size={size} />;
+  const I = ritualIcon(habit.icon);
+  return <I size={size} />;
 }
 
 function MobileHabits({ data, onModal, onToggle }) {
@@ -912,6 +910,27 @@ function MobileHabits({ data, onModal, onToggle }) {
     "Blooming with you.",
   ];
   const slotLabel = RITUAL_TIMES.find((t) => t.id === currentSlot())?.label;
+  // Positive-only summary: counts what was done, never what was missed.
+  const weekDone = data.habits.reduce(
+    (n, h) => n + lastWeek.filter((d) => h.history.includes(d)).length,
+    0,
+  );
+  const weekLine =
+    weekDone === 0
+      ? "A fresh week is a fresh page."
+      : `${weekDone} little ${weekDone === 1 ? "thing" : "things"} done in the last 7 days.`;
+  const closingLines = [
+    "A small step still counts.",
+    "Rest is part of the rhythm.",
+    "Today can be gentle.",
+    "One thing is enough.",
+    "You are allowed to go slowly.",
+    "Little by little, it adds up.",
+  ];
+  const dayOfYear = Math.floor(
+    (new Date() - new Date(new Date().getFullYear(), 0, 0)) / 86400000,
+  );
+  const closingLine = closingLines[dayOfYear % closingLines.length];
   return (
     <div className="m-habits">
       <div className="m-habits-hero">
@@ -1111,11 +1130,25 @@ function MobileHabits({ data, onModal, onToggle }) {
           </button>
         </div>
       )}
-      <p className="m-soft-note">
-        Missed a day? You’re human.
-        <br />
-        There’s always room to begin again.
-      </p>
+      <section className="rh-closing" aria-label="A gentle note">
+        <Leaf size={14} className="rh-cl-leaf l1" aria-hidden="true" />
+        <Leaf size={11} className="rh-cl-leaf l2" aria-hidden="true" />
+        <Leaf size={16} className="rh-cl-leaf l3" aria-hidden="true" />
+        <span className="rh-closing-badge" aria-hidden="true">
+          <Sprout size={20} />
+        </span>
+        <p className="rh-closing-line">{closingLine}</p>
+        <h4>Missed a day? You’re human.</h4>
+        <p>There’s always room to begin again.</p>
+        <p className="rh-closing-week">{weekLine}</p>
+        <button
+          className="rh-closing-add"
+          onClick={() => onModal({ type: "habit" })}
+        >
+          <Plus size={17} />
+          Add a new ritual
+        </button>
+      </section>
     </div>
   );
 }
