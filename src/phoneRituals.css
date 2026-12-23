@@ -862,3 +862,309 @@
   55% { opacity: 1; transform: scale(1.08); }
   100% { opacity: 1; transform: scale(1); }
 }
+
+/* Phone-only: plant art, weekly overview and per-habit rings (Little rituals). */
+@media (max-width: 767px) {
+  .rh-plant > .rh-plant-glyph {
+    width: 84px;
+    height: 84px;
+    padding: 0;
+    flex: none;
+    border-radius: 28px;
+    background: var(--ui-surface, #ffffff);
+    box-shadow: inset 0 0 0 1px var(--ui-line, #e7e2cf);
+  }
+  .rh-plant {
+    padding: 10px 16px 10px 10px;
+  }
+  .rh-art {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .rh-art-glow {
+    fill: var(--ui-selected, #e8efdc);
+    opacity: 0.7;
+  }
+  .rh-art-pot { fill: #d9a77a; }
+  .rh-art-rim { fill: #c48d62; }
+  .rh-art-soil { fill: #7a5a3e; }
+  .rh-art-seed { fill: #8b6a48; }
+  .rh-art-stem {
+    fill: none;
+    stroke: var(--ui-strong, #5f7a4a);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+  .rh-art-leaf path {
+    fill: #7fa05c;
+  }
+  .rh-art-bud ellipse { fill: #c9e0a0; }
+  .rh-art-sepal { fill: #5f7a4a; }
+  .rh-art-petal-shape { fill: #f6b8c8; stroke: #e58aa6; stroke-width: 0.6; }
+  .rh-art-center { fill: #ffd54f; }
+  .rh-art-drop { fill: #7fc4ea; }
+  .rh-art-spark { fill: #ffd66b; }
+  .rh-art-fall { fill: #f6b8c8; }
+  .rh-art-glowwrap { transform-box: fill-box; }
+
+  .rh-overview {
+    position: relative;
+    margin: 14px 0 6px;
+    padding: 16px 16px 14px;
+    border-radius: 22px;
+    background: linear-gradient(150deg, var(--ui-soft, #f6f1e4), var(--ui-surface, #ffffff));
+    border: 1px solid var(--ui-line, #e7e2cf);
+    overflow: hidden;
+  }
+  .rh-overview-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+  .rh-overview-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ui-muted, #6b6f5e);
+  }
+  .rh-overview-num {
+    margin: 2px 0 0;
+    font: 700 40px/1 system-ui, sans-serif;
+    letter-spacing: -1px;
+    font-variant-numeric: tabular-nums;
+    color: var(--ui-text, #263526);
+  }
+  .rh-overview small {
+    font-size: 12px;
+    color: var(--ui-muted, #6b6f5e);
+  }
+  .rh-overview-sun {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: #fff1c2;
+    color: #b58a1c;
+  }
+  .rh-overview-bars {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 8px;
+    align-items: end;
+    height: 98px;
+    margin-top: 14px;
+  }
+  .rh-col {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 6px;
+  }
+  .rh-col > i {
+    display: block;
+    width: 100%;
+    max-width: 26px;
+    height: var(--h, 4%);
+    border-radius: 999px;
+    background: linear-gradient(180deg, var(--ui-strong, #7e9662), var(--ui-accent, #c9b46a));
+    opacity: 0.9;
+  }
+  .rh-col.is-future > i {
+    background: var(--ui-line, #e5e5da);
+    opacity: 0.6;
+  }
+  .rh-col > span {
+    font-size: 10px;
+    color: var(--ui-muted, #6b6f5e);
+  }
+
+  .rh-foot {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 12px;
+  }
+  .rh-ring {
+    flex: none;
+    width: 46px;
+    height: 46px;
+    transform: rotate(-90deg);
+    overflow: visible;
+  }
+  .rh-ring-track {
+    fill: none;
+    stroke: var(--ui-line, #e5e5da);
+    stroke-width: 4;
+  }
+  .rh-ring-fill {
+    fill: none;
+    stroke: var(--ui-strong, #7e9662);
+    stroke-width: 4;
+    stroke-linecap: round;
+    stroke-dasharray: 100;
+    stroke-dashoffset: var(--off, 100);
+  }
+  .rh-foot b {
+    display: block;
+    font: 700 15px/1.1 system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+    color: var(--ui-text, #263526);
+  }
+  .rh-foot small {
+    display: block;
+    margin-top: 3px;
+    font-size: 12px;
+    color: var(--ui-muted, #6b6f5e);
+  }
+}
+
+@media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
+  /* Plant: the stem draws up, leaves open one by one, the whole plant sways. */
+  .rh-plant > .rh-plant-glyph {
+    animation: rh-grow 800ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+  }
+  .rh-art {
+    transform-origin: 50% 100%;
+    animation: rh-sway 4.2s ease-in-out infinite;
+  }
+  .rh-art-glowwrap {
+    animation: rh-breathe 4s ease-in-out infinite;
+  }
+  .rh-art-stem {
+    animation: rh-draw-path 900ms ease-out both;
+  }
+  .rh-art-leaf {
+    transform-box: view-box;
+    transform-origin: 0 0;
+    animation: rh-leaf-open 700ms cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
+    animation-delay: calc(var(--i, 0) * 140ms + 420ms);
+  }
+  .rh-art-bud {
+    animation: rh-pop 620ms cubic-bezier(0.2, 0.9, 0.3, 1.3) 500ms both;
+  }
+  .rh-art-flower {
+    transform-box: view-box;
+    animation: rh-pop 700ms cubic-bezier(0.2, 0.9, 0.3, 1.3) 300ms both;
+  }
+  .rh-art-petal {
+    transform-box: view-box;
+    animation: rh-petal-open 720ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+    animation-delay: calc(var(--i, 0) * 70ms + 350ms);
+  }
+  .rh-art-center {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: rh-breathe 2.6s ease-in-out infinite;
+  }
+  .rh-art-drop-wrap .rh-art-drop,
+  .rh-art-drop {
+    animation: rh-drop 900ms ease-in both;
+  }
+  .rh-art-fall {
+    animation: rh-fall 3.6s ease-in infinite;
+  }
+  .rh-art-fall.fall2 { animation-delay: 1.2s; }
+  .rh-art-fall.fall3 { animation-delay: 2.3s; }
+  .rh-art-spark {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: rh-twinkle 2.4s ease-in-out infinite;
+  }
+  .rh-art-spark.s2 { animation-delay: 1.1s; }
+  .rh-art-glow {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: rh-breathe 3.6s ease-in-out infinite;
+  }
+
+  /* Overview: bars rise in turn, the sun turns slowly, a light sweep crosses the card. */
+  .rh-overview {
+    animation: rh-rise 560ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .rh-overview::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.5) 50%, transparent 70%);
+    background-size: 220% 100%;
+    animation: rh-shine 5.5s ease-in-out infinite;
+    pointer-events: none;
+  }
+  .rh-overview-num {
+    animation: rh-fade-up 500ms ease-out 200ms both;
+  }
+  .rh-overview-sun {
+    animation: rh-spin 14s linear infinite;
+  }
+  .rh-overview-sun svg {
+    animation: rh-breathe 3.2s ease-in-out infinite;
+  }
+  .rh-col > i {
+    transform-origin: 50% 100%;
+    animation: rh-bar-up 820ms cubic-bezier(0.2, 0.9, 0.3, 1.08) both;
+    animation-delay: calc(var(--i, 0) * 80ms + 220ms);
+  }
+
+  /* Habit rows: the ring draws around the count; checked days bloom. */
+  .rh-ring-fill {
+    animation: rh-ring-in 1000ms cubic-bezier(0.2, 0.8, 0.2, 1) 300ms both;
+  }
+  .rh-foot {
+    animation: rh-fade-up 500ms ease-out 360ms both;
+  }
+  .m-habit-days button.checked {
+    animation: rh-bloom 620ms cubic-bezier(0.2, 0.9, 0.3, 1.3);
+  }
+}
+
+@keyframes rh-draw-path {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes rh-leaf-open {
+  0% { opacity: 0; transform: scale(0); }
+  70% { opacity: 1; transform: scale(1.12); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes rh-petal-open {
+  0% { opacity: 0; transform: scale(0.2); }
+  70% { opacity: 1; transform: scale(1.08); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes rh-drop {
+  0% { opacity: 0; transform: translateY(-14px); }
+  25% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(44px); }
+}
+@keyframes rh-fall {
+  0% { opacity: 0; transform: translate(0, -6px) rotate(0deg); }
+  20% { opacity: 0.9; }
+  100% { opacity: 0; transform: translate(-12px, 46px) rotate(200deg); }
+}
+@keyframes rh-twinkle {
+  0%, 100% { opacity: 0; transform: scale(0.3); }
+  50% { opacity: 1; transform: scale(1.2); }
+}
+@keyframes rh-spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes rh-bar-up {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+@keyframes rh-ring-in {
+  from { stroke-dashoffset: 100; }
+  to { stroke-dashoffset: var(--off, 100); }
+}
+@keyframes rh-bloom {
+  0% { transform: scale(0.6); box-shadow: 0 0 0 0 rgba(126, 150, 98, 0.5); }
+  60% { transform: scale(1.14); box-shadow: 0 0 0 10px rgba(126, 150, 98, 0); }
+  100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(126, 150, 98, 0); }
+}

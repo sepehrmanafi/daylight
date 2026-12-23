@@ -39,6 +39,7 @@ import {
   ritualTime,
 } from "./rituals.js";
 import { ritualIcon } from "./ritualIcons.js";
+import PlantArt from "./PlantArt.jsx";
 import "./mobile.css";
 import GlassNav from "./GlassNav.jsx";
 import MoodSpace from "./MoodSpace.jsx";
@@ -877,6 +878,41 @@ function MobileCalendar({
     </div>
   );
 }
+// Counts up from 0 to `value`. Shows the value at once when reduced motion is on.
+function CountUp({ value, ms = 700 }) {
+  const [shown, setShown] = useState(0);
+  const from = useRef(0);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setShown(value);
+      from.current = value;
+      return undefined;
+    }
+    const start = performance.now();
+    const a = from.current;
+    let raf;
+    const tick = (t) => {
+      const k = Math.min(1, (t - start) / ms);
+      const e = 1 - Math.pow(1 - k, 3);
+      setShown(Math.round(a + (value - a) * e));
+      if (k < 1) raf = requestAnimationFrame(tick);
+      else from.current = value;
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [value, ms]);
+  return shown;
+}
+
+// Positive-only line for one habit's week. Never shows what was missed.
+function weekLineFor(n) {
+  if (n === 0) return "A fresh start is still a start.";
+  if (n <= 2) return "Every bloom counts.";
+  if (n <= 4) return "Nice rhythm.";
+  if (n < 7) return "Lovely week.";
+  return "Full bloom. Wonderful.";
+}
+
 function RitualGlyph({ habit, size = 20 }) {
   const I = ritualIcon(habit.icon);
   return <I size={size} />;
@@ -931,6 +967,11 @@ function MobileHabits({ data, onModal, onToggle }) {
     (new Date() - new Date(new Date().getFullYear(), 0, 0)) / 86400000,
   );
   const closingLine = closingLines[dayOfYear % closingLines.length];
+  const dayTotals = days.map((d) =>
+    d > todayKey ? 0 : data.habits.filter((h) => h.history.includes(d)).length,
+  );
+  const weekTotal = dayTotals.reduce((a, b) => a + b, 0);
+  const maxDay = Math.max(1, ...dayTotals);
   return (
     <div className="m-habits">
       <div className="m-habits-hero">
@@ -1017,18 +1058,11 @@ function MobileHabits({ data, onModal, onToggle }) {
       </section>
       <div className="rh-plant" aria-live="polite">
         <span key={bump} className="rh-plant-glyph" style={{ "--stage": stage }} aria-hidden="true">
-          <i className="rh-spark s1" />
-          <i className="rh-spark s2" />
-          <i className="rh-spark s3" />
-          <Sprout size={18 + stage * 5} />
+          <PlantArt stage={stage} bump={bump} />
         </span>
         <p>{plantLines[stage]}</p>
       </div>
-      <SectionTitle
-        title="Your little rituals"
-        action="Add new"
-        onClick={() => onModal({ type: "habit" })}
-      />
+      <SectionTitle title="Your little rituals" />
       <div className="m-habit-week-nav">
         <button
           aria-label="Previous week"
@@ -1049,6 +1083,33 @@ function MobileHabits({ data, onModal, onToggle }) {
           <ChevronRight size={18} />
         </button>
       </div>
+      <section className="rh-overview" aria-label="This week at a glance">
+        <div className="rh-overview-top">
+          <div>
+            <span className="rh-overview-label">This week</span>
+            <p className="rh-overview-num">
+              <CountUp value={weekTotal} />
+            </p>
+            <small>{weekTotal === 1 ? "little thing done" : "little things done"}</small>
+          </div>
+          <span className="rh-overview-sun" aria-hidden="true">
+            <Sun size={22} />
+          </span>
+        </div>
+        <div className="rh-overview-bars" aria-hidden="true">
+          {days.map((d, i) => {
+            const future = d > todayKey;
+            const n = dayTotals[i];
+            const h = future ? 0 : n ? Math.max(14, Math.round((n / maxDay) * 100)) : 4;
+            return (
+              <div key={d} className={`rh-col ${future ? "is-future" : ""}`} style={{ "--i": i }}>
+                <i style={{ "--h": `${h}%` }} />
+                <span>{parse(d).toLocaleDateString("en", { weekday: "short" }).slice(0, 1)}</span>
+              </div>
+            );
+          })}
+        </div>
+      </section>
       {RITUAL_TIMES.map((slot, gi) => {
         const items = data.habits.filter((h) => ritualTime(h) === slot.id);
         if (!items.length) return null;
@@ -1106,12 +1167,29 @@ function MobileHabits({ data, onModal, onToggle }) {
                       </div>
                     ))}
                   </div>
-                  <div
-                    className="rh-growth"
-                    role="img"
-                    aria-label={`${weekChecks} of 7 days this week`}
-                  >
-                    <i style={{ "--g": `${Math.round((weekChecks / 7) * 100)}%` }} />
+                  <div className="rh-foot">
+                    <svg
+                      className="rh-ring"
+                      viewBox="0 0 44 44"
+                      role="img"
+                      aria-label={`${weekChecks} of 7 days this week`}
+                    >
+                      <circle className="rh-ring-track" cx="22" cy="22" r="18" pathLength="100" />
+                      <circle
+                        className="rh-ring-fill"
+                        cx="22"
+                        cy="22"
+                        r="18"
+                        pathLength="100"
+                        style={{ "--off": 100 - Math.round((weekChecks / 7) * 100) }}
+                      />
+                    </svg>
+                    <div>
+                      <b>
+                        <CountUp value={weekChecks} />/7
+                      </b>
+                      <small>{weekLineFor(weekChecks)}</small>
+                    </div>
                   </div>
                 </article>
               );
