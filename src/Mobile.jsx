@@ -1171,13 +1171,6 @@ function MobileHabits({ data, onModal, onToggle }) {
           </section>
         );
       })}
-      {!data.habits.length && (
-        <div className="m-empty">
-          <Leaf size={30} />
-          <h3>Start small. Grow gently.</h3>
-          <p>Pick one thing you’d love to do every day.</p>
-        </div>
-      )}
       <section className="rh-closing" aria-label="A gentle note">
         <Leaf size={14} className="rh-cl-leaf l1" aria-hidden="true" />
         <Leaf size={11} className="rh-cl-leaf l2" aria-hidden="true" />
