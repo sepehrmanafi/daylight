@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import {
   Home,
   CalendarDays,
@@ -33,7 +33,13 @@ import {
   ShieldCheck,
   Sprout,
 } from "lucide-react";
-import { RITUAL_TIMES, ritualTime } from "./rituals.js";
+import {
+  RITUAL_TIMES,
+  currentSlot,
+  pickFocus,
+  plantStage,
+  ritualTime,
+} from "./rituals.js";
 import "./mobile.css";
 import GlassNav from "./GlassNav.jsx";
 import MoodSpace from "./MoodSpace.jsx";
@@ -398,6 +404,7 @@ function MobileHome({
   const ritualsPct = ritualsTotal
     ? Math.round((ritualsDone / ritualsTotal) * 100)
     : 0;
+  const ritualFocus = pickFocus(data.habits, today());
   return (
     <div className="m-home">
       <HomeWinsCard
@@ -497,16 +504,26 @@ function MobileHome({
           </div>
         </button>
         <button className="m-ritual-tile" onClick={() => onGo("Habits")}>
-          <Leaf size={24} />
+          <Leaf size={24} className="rh-sway" />
           <h3>
             Little
             <br />
             rituals.
           </h3>
           <p>
-            Good things,
-            <br />
-            one day at a time.
+            {ritualFocus ? (
+              <>
+                Up next:
+                <br />
+                <b className="rh-tile-focus">{ritualFocus.title}</b>
+              </>
+            ) : (
+              <>
+                Good things,
+                <br />
+                one day at a time.
+              </>
+            )}
           </p>
           <i
             className="m-ritual-bar"
@@ -861,20 +878,32 @@ function MobileCalendar({
     </div>
   );
 }
+function RitualGlyph({ habit, size = 20 }) {
+  if (habit.icon === "book") return <BookOpen size={size} />;
+  if (habit.icon === "coffee") return <Coffee size={size} />;
+  return <Leaf size={size} />;
+}
+
 function MobileHabits({ data, onModal, onToggle }) {
   const [week, setWeek] = useState(0);
+  const [little, setLittle] = useState(false);
+  const todayKey = today();
+  const focus = pickFocus(data.habits, todayKey);
+  const focusIndex = focus ? data.habits.indexOf(focus) : -1;
   const mon = new Date();
   mon.setDate(mon.getDate() - ((mon.getDay() + 6) % 7) + week * 7);
   const days = Array.from({ length: 7 }, (_, i) => offset(i, mon));
   const lastWeek = Array.from({ length: 7 }, (_, i) => offset(i - 6));
-  const possible = data.habits.length * 7;
-  const recentChecks = data.habits.reduce(
-    (n, h) => n + lastWeek.filter((d) => h.history.includes(d)).length,
-    0,
-  );
-  const plantStage = possible
-    ? Math.min(4, Math.round((recentChecks / possible) * 4))
-    : 0;
+  const stage = plantStage(data.habits, lastWeek);
+  const doneToday = data.habits.filter((h) => h.history.includes(todayKey)).length;
+  // The plant replays its grow animation when a ritual is done today or the stage rises.
+  const [bump, setBump] = useState(0);
+  const seen = useRef({ stage, doneToday });
+  useEffect(() => {
+    if (stage > seen.current.stage || doneToday > seen.current.doneToday)
+      setBump((n) => n + 1);
+    seen.current = { stage, doneToday };
+  }, [stage, doneToday]);
   const plantLines = [
     "Your little plant is waiting for a first seed.",
     "A first sprout. Lovely.",
@@ -882,13 +911,17 @@ function MobileHabits({ data, onModal, onToggle }) {
     "Look at it growing.",
     "Blooming with you.",
   ];
+  const slotLabel = RITUAL_TIMES.find((t) => t.id === currentSlot())?.label;
   return (
     <div className="m-habits">
       <div className="m-habits-hero">
         <img
-          src={photo("mindful-morning")}
+          src={photo("rituals-hero")}
           alt="Gentle sunshine over rolling green hills"
         />
+        <i className="rh-dot d1" aria-hidden="true" />
+        <i className="rh-dot d2" aria-hidden="true" />
+        <i className="rh-dot d3" aria-hidden="true" />
         <div>
           <span>GROW AT YOUR OWN PACE</span>
           <h2>
@@ -898,11 +931,79 @@ function MobileHabits({ data, onModal, onToggle }) {
           </h2>
         </div>
       </div>
+      <section
+        key={focus ? focus.id : "none"}
+        className={`rh-focus ${focus ? "" : "is-all-done"}`}
+        aria-live="polite"
+      >
+        {focus ? (
+          <>
+            <span className="rh-focus-slot">{slotLabel} · up next</span>
+            <div className="rh-focus-main">
+              <span
+                className="rh-focus-icon"
+                style={{
+                  background: ["#e1e9d0", "#e9e0f1", "#f8e8bf"][Math.max(focusIndex, 0) % 3],
+                }}
+              >
+                <RitualGlyph habit={focus} size={22} />
+              </span>
+              <div>
+                <h3>{focus.title}</h3>
+                <p>
+                  {little
+                    ? "Just two minutes. That counts."
+                    : "One kind thing for yourself."}
+                </p>
+              </div>
+            </div>
+            <div className="rh-focus-actions">
+              <button
+                className="rh-focus-done"
+                onClick={() => onToggle(focus.id, todayKey)}
+              >
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.6"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
+                Done for today
+              </button>
+              <button
+                className="rh-focus-small"
+                aria-pressed={little}
+                onClick={() => setLittle((v) => !v)}
+              >
+                {little ? "Back to my usual version" : "I have little energy today"}
+              </button>
+            </div>
+          </>
+        ) : (
+          <div className="rh-focus-empty">
+            <span className="rh-sun-badge">
+              <Sun size={26} />
+            </span>
+            <h3>Everything for today is done.</h3>
+            <p>Rest now. You showed up.</p>
+          </div>
+        )}
+      </section>
       <div className="rh-plant" aria-live="polite">
-        <span style={{ "--stage": plantStage }} aria-hidden="true">
-          <Sprout size={18 + plantStage * 5} />
+        <span key={bump} className="rh-plant-glyph" style={{ "--stage": stage }} aria-hidden="true">
+          <i className="rh-spark s1" />
+          <i className="rh-spark s2" />
+          <i className="rh-spark s3" />
+          <Sprout size={18 + stage * 5} />
         </span>
-        <p>{plantLines[plantStage]}</p>
+        <p>{plantLines[stage]}</p>
       </div>
       <SectionTitle
         title="Your little rituals"
@@ -929,19 +1030,19 @@ function MobileHabits({ data, onModal, onToggle }) {
           <ChevronRight size={18} />
         </button>
       </div>
-      {RITUAL_TIMES.map((slot) => {
+      {RITUAL_TIMES.map((slot, gi) => {
         const items = data.habits.filter((h) => ritualTime(h) === slot.id);
         if (!items.length) return null;
         return (
-          <section key={slot.id} className="rh-group">
+          <section key={slot.id} className="rh-group" style={{ "--i": gi }}>
             <h4>{slot.label}</h4>
             {items.map((h) => {
               const i = data.habits.indexOf(h);
               const weekChecks = days.filter(
-                (d) => d <= today() && h.history.includes(d),
+                (d) => d <= todayKey && h.history.includes(d),
               ).length;
               return (
-                <article key={h.id} className="m-habit-item">
+                <article key={h.id} className="m-habit-item" style={{ "--i": i }}>
                   <button
                     className="m-habit-name"
                     onClick={() => onModal({ type: "habit", habit: h })}
@@ -951,18 +1052,12 @@ function MobileHabits({ data, onModal, onToggle }) {
                         background: ["#e1e9d0", "#e9e0f1", "#f8e8bf"][i % 3],
                       }}
                     >
-                      {h.icon === "book" ? (
-                        <BookOpen size={20} />
-                      ) : h.icon === "coffee" ? (
-                        <Coffee size={20} />
-                      ) : (
-                        <Leaf size={20} />
-                      )}
+                      <RitualGlyph habit={h} />
                     </span>
                     <span>
                       <b>{h.title}</b>
                       <small>
-                        {h.history.includes(today())
+                        {h.history.includes(todayKey)
                           ? "A little win for today."
                           : "One kind thing for yourself."}
                       </small>
@@ -970,15 +1065,15 @@ function MobileHabits({ data, onModal, onToggle }) {
                     <MoreHorizontal size={19} />
                   </button>
                   <div className="m-habit-days">
-                    {days.map((d) => (
-                      <div key={d}>
+                    {days.map((d, di) => (
+                      <div key={d} style={{ "--i": di }}>
                         <span>
                           {parse(d)
                             .toLocaleDateString("en", { weekday: "short" })
                             .slice(0, 1)}
                         </span>
                         <button
-                          disabled={d > today()}
+                          disabled={d > todayKey}
                           aria-label={`${h.history.includes(d) ? "Uncheck" : "Check"} ${h.title} on ${d}`}
                           className={h.history.includes(d) ? "checked" : ""}
                           onClick={() => onToggle(h.id, d)}
