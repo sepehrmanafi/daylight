@@ -35,11 +35,9 @@ import {
   RITUAL_TIMES,
   currentSlot,
   pickFocus,
-  plantStage,
   ritualTime,
 } from "./rituals.js";
 import { ritualIcon } from "./ritualIcons.js";
-import PlantArt from "./PlantArt.jsx";
 import "./mobile.css";
 import GlassNav from "./GlassNav.jsx";
 import MoodSpace from "./MoodSpace.jsx";
@@ -928,23 +926,6 @@ function MobileHabits({ data, onModal, onToggle }) {
   mon.setDate(mon.getDate() - ((mon.getDay() + 6) % 7) + week * 7);
   const days = Array.from({ length: 7 }, (_, i) => offset(i, mon));
   const lastWeek = Array.from({ length: 7 }, (_, i) => offset(i - 6));
-  const stage = plantStage(data.habits, lastWeek);
-  const doneToday = data.habits.filter((h) => h.history.includes(todayKey)).length;
-  // The plant replays its grow animation when a ritual is done today or the stage rises.
-  const [bump, setBump] = useState(0);
-  const seen = useRef({ stage, doneToday });
-  useEffect(() => {
-    if (stage > seen.current.stage || doneToday > seen.current.doneToday)
-      setBump((n) => n + 1);
-    seen.current = { stage, doneToday };
-  }, [stage, doneToday]);
-  const plantLines = [
-    "Your little plant is waiting for a first seed.",
-    "A first sprout. Lovely.",
-    "Growing nicely, one day at a time.",
-    "Look at it growing.",
-    "Blooming with you.",
-  ];
   const slotLabel = RITUAL_TIMES.find((t) => t.id === currentSlot())?.label;
   // Positive-only summary: counts what was done, never what was missed.
   const weekDone = data.habits.reduce(
@@ -1056,13 +1037,6 @@ function MobileHabits({ data, onModal, onToggle }) {
           </div>
         )}
       </section>
-      <div className="rh-plant" aria-live="polite">
-        <span key={bump} className="rh-plant-glyph" style={{ "--stage": stage }} aria-hidden="true">
-          <PlantArt stage={stage} bump={bump} />
-        </span>
-        <p>{plantLines[stage]}</p>
-      </div>
-      <SectionTitle title="Your little rituals" />
       <div className="m-habit-week-nav">
         <button
           aria-label="Previous week"
@@ -1202,10 +1176,6 @@ function MobileHabits({ data, onModal, onToggle }) {
           <Leaf size={30} />
           <h3>Start small. Grow gently.</h3>
           <p>Pick one thing you’d love to do every day.</p>
-          <button onClick={() => onModal({ type: "habit" })}>
-            <Plus size={17} />
-            Create a ritual
-          </button>
         </div>
       )}
       <section className="rh-closing" aria-label="A gentle note">
