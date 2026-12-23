@@ -56,7 +56,7 @@ import {
 import "./fonts.css";
 import "./style.css";
 import MoodSpace, { FEELINGS } from "./MoodSpace.jsx";
-import { RITUAL_TIMES, ritualTime } from "./rituals.js";
+import { RITUAL_TIMES } from "./rituals.js";
 import "./phoneRituals.css";
 import MobileExperience, { MobileBrowse } from "./Mobile.jsx";
 import { useMedia, useTaskCelebration, CompletionEffects } from "./motion.jsx";
@@ -66,6 +66,7 @@ import ProjectArtwork from "./ProjectArtwork.jsx";
 import ZenPulseFocus from "./ZenPulseFocus.jsx";
 import { FocusNoteCard, FocusWeek } from "./FocusRefresh.jsx";
 import QuickAddSheet from "./QuickAddSheet.jsx";
+import PhoneHabitEditor from "./PhoneHabitEditor.jsx";
 import { playChime, startAmbientSound, stopAmbientSound } from "./audio.js";
 import "./themes.css";
 import "./phoneSettings.css";
@@ -2491,6 +2492,16 @@ function HabitEditor({ habit, onSave, onDelete, onClose, phone }) {
   const [h, setH] = useState(
     habit || { id: uid(), title: "", icon: "leaf", history: [] },
   );
+  if (phone)
+    return (
+      <PhoneHabitEditor
+        Modal={Modal}
+        habit={habit}
+        onSave={onSave}
+        onDelete={onDelete}
+        onClose={onClose}
+      />
+    );
   return (
     <Modal title="Your daily ritual" onClose={onClose}>
       <form
@@ -2532,29 +2543,6 @@ function HabitEditor({ habit, onSave, onDelete, onClose, phone }) {
             </button>
           ))}
         </div>
-        {phone && (
-          <>
-            <label className="field-label">When in your day?</label>
-            <div
-              className="rh-time-chips"
-              role="radiogroup"
-              aria-label="When in your day"
-            >
-              {RITUAL_TIMES.map((t) => (
-                <button
-                  key={t.id}
-                  type="button"
-                  role="radio"
-                  aria-checked={ritualTime(h) === t.id}
-                  className={ritualTime(h) === t.id ? "selected" : ""}
-                  onClick={() => setH({ ...h, time: t.id })}
-                >
-                  {t.label}
-                </button>
-              ))}
-            </div>
-          </>
-        )}
         <div className="modal-actions">
           {habit ? (
             <button
