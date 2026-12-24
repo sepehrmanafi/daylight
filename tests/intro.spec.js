@@ -57,9 +57,8 @@ test("settings can replay the welcome without deleting the workspace", async ({
   await openFresh(page);
   await page.getByRole("button", { name: "Skip", exact: true }).click();
   await page.getByLabel("What should we call you?").fill("Replay");
-  for (let i = 0; i < 3; i++) {
+  while (await page.getByRole("button", { name: "Continue", exact: true }).isVisible())
     await page.getByRole("button", { name: "Continue", exact: true }).click();
-  }
   await page.getByRole("button", { name: "Let the good days begin" }).click();
   await page.getByLabel("Open profile settings").click();
   await page.getByRole("button", { name: "Replay intro", exact: true }).click();

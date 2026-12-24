@@ -67,6 +67,8 @@ import ZenPulseFocus from "./ZenPulseFocus.jsx";
 import { FocusNoteCard, FocusWeek } from "./FocusRefresh.jsx";
 import QuickAddSheet from "./QuickAddSheet.jsx";
 import PhoneHabitEditor from "./PhoneHabitEditor.jsx";
+import PhoneReminders from "./PhoneReminders.jsx";
+import { DEFAULT_SLOT } from "./reminders.js";
 import { playChime, startAmbientSound, stopAmbientSound } from "./audio.js";
 import "./themes.css";
 import "./phoneSettings.css";
@@ -283,6 +285,7 @@ const defaultProfile = {
   focus: 25,
   theme: "sunshine",
   examples: true,
+  reminders: { slot: DEFAULT_SLOT },
 };
 function load() {
   try {
@@ -401,6 +404,7 @@ function Modal({ children, onClose, title, wide = false }) {
   );
 }
 function Onboarding({ onFinish }) {
+  const phone = useMedia("(max-width: 767px)");
   return (
     <Suspense
       fallback={
@@ -415,6 +419,7 @@ function Onboarding({ onFinish }) {
         initialProfile={defaultProfile}
         areas={AREAS}
         themes={themes}
+        phone={phone}
         onFinish={onFinish}
       />
     </Suspense>
@@ -3016,6 +3021,9 @@ function validWorkspace(d) {
       typeof d.profile.celebrations === "boolean") &&
     (d.profile.solidNav === undefined ||
       typeof d.profile.solidNav === "boolean") &&
+    (d.profile.reminders === undefined ||
+      (d.profile.reminders !== null &&
+        ["morning", "noon", "night"].includes(d.profile.reminders.slot))) &&
     (d.moods === undefined ||
       (d.moods !== null &&
         typeof d.moods === "object" &&
@@ -3569,6 +3577,11 @@ function PhoneSettingsBody({
         </div>
         <ThemePreview value={p.theme} />
       </section>
+
+      <PhoneReminders
+        slot={p.reminders?.slot || DEFAULT_SLOT}
+        onSlotChange={(slot) => change({ ...p, reminders: { slot } })}
+      />
 
       <section className="ps-card" aria-label="Your data">
         <span className="ps-label">Your data</span>

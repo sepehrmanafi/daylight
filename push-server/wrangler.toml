@@ -1,0 +1,21 @@
+name = "daylight-reminders"
+main = "src/index.js"
+compatibility_date = "2026-01-01"
+
+# Runs every 15 minutes to send due reminders.
+[triggers]
+crons = ["*/15 * * * *"]
+
+# Create with: npx wrangler kv namespace create SUBS  (then paste the id here)
+[[kv_namespaces]]
+binding = "SUBS"
+id = "REPLACE_WITH_KV_NAMESPACE_ID"
+
+[vars]
+# Your app's origin (no path). Comma-separate if you have more than one.
+ALLOWED_ORIGIN = "https://sepehrmanafi.github.io"
+# A contact address for the push services. Use your own.
+VAPID_SUBJECT = "mailto:REPLACE_WITH_YOUR_EMAIL"
+# Paste the VAPID_PUBLIC_KEY printed by "npm run keys".
+VAPID_PUBLIC_KEY = "REPLACE_WITH_VAPID_PUBLIC_KEY"
+# VAPID_PRIVATE_JWK is a secret, not a var: npx wrangler secret put VAPID_PRIVATE_JWK

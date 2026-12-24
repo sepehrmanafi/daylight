@@ -25,7 +25,7 @@ async function onboard(p, examples = true) {
   await p.goto("/");
   await skipIntro(p);
   await p.getByLabel("What should we call you?").fill("Sepehr");
-  for (let i = 0; i < 3; i++)
+  while (await p.getByRole("button", { name: "Continue", exact: true }).isVisible())
     await p.getByRole("button", { name: "Continue", exact: true }).click();
   if (!examples) await p.getByRole("checkbox").uncheck();
   await p.getByRole("button", { name: "Let the good days begin" }).click();

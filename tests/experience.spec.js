@@ -18,7 +18,7 @@ async function setup(p) {
   await p.goto("/");
   await skipIntro(p);
   await p.getByLabel("What should we call you?").fill("Mina");
-  for (let i = 0; i < 3; i++)
+  while (await p.getByRole("button", { name: "Continue", exact: true }).isVisible())
     await p.getByRole("button", { name: "Continue", exact: true }).click();
   await p.getByRole("button", { name: "Let the good days begin" }).click();
   await p.getByLabel("Dismiss notification").click();
@@ -57,6 +57,7 @@ test("Onboarding swipe, back navigation, answers and first-visit persistence", a
   await page.getByRole("button", { name: "15 min A quick reset" }).click();
   await page.getByRole("button", { name: "Morning", exact: true }).click();
   await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await page.getByRole("button", { name: "Not now", exact: true }).click();
   await page.getByRole("checkbox").uncheck();
   await page.getByRole("button", { name: "Let the good days begin" }).click();
   expect((await stored(page)).profile).toMatchObject({
@@ -224,6 +225,8 @@ test("All slides fit narrow phones; Home entrance and reduced motion; desktop Yo
     ).toBe(true);
     await page.getByRole("button", { name: "Continue", exact: true }).click();
   }
+  // Phone-only reminder step sits before the palette step.
+  await page.getByRole("button", { name: "Not now", exact: true }).click();
   await page.getByRole("button", { name: "Let the good days begin" }).click();
   expect(
     await page

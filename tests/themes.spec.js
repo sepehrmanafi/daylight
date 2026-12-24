@@ -32,7 +32,7 @@ async function setup(p, theme = "sunshine") {
   await p.goto("/");
   await skipIntro(p);
   await p.getByLabel("What should we call you?").fill("Mina");
-  for (let i = 0; i < 3; i++)
+  while (await p.getByRole("button", { name: "Continue", exact: true }).isVisible())
     await p.getByRole("button", { name: "Continue", exact: true }).click();
   await p.locator(`[data-theme-option=${theme}]`).click();
 }
