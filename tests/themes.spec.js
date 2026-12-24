@@ -21,6 +21,16 @@ const palette = {
     hero: "rgb(48, 43, 69)",
     card: "rgb(52, 50, 74)",
   },
+  honey: {
+    bg: "rgb(253, 243, 228)",
+    hero: "rgb(245, 201, 138)",
+    card: "rgb(251, 217, 166)",
+  },
+  dusk: {
+    bg: "rgb(18, 26, 34)",
+    hero: "rgb(37, 57, 75)",
+    card: "rgb(44, 66, 86)",
+  },
 };
 const stored = (p) =>
   p.evaluate(() => JSON.parse(localStorage.getItem("daylight.workspace.v1")));
@@ -82,7 +92,7 @@ for (const theme of Object.keys(palette))
     expect((await stored(page)).profile.theme).toBe(theme);
     await expect(page.locator("html")).toHaveCSS(
       "color-scheme",
-      theme === "midnight" ? "dark" : "light",
+      theme === "midnight" || theme === "dusk" ? "dark" : "light",
     );
     await expect(page.locator(".simple-gray-pill")).toHaveCSS(
       "background-color",
