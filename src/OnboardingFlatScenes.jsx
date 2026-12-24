@@ -16,6 +16,8 @@ const PAPER = "#fffdf6";
 const SUN = "#ffd27a";
 
 function Person({ x, shirt, left, right, eyesClosed = false, children }) {
+  // A figure that holds a prop keeps its arms still so the prop stays in its hands.
+  const holding = Boolean(children);
   return (
     <g className="onboard-flat__figure">
       <path
@@ -27,39 +29,67 @@ function Person({ x, shirt, left, right, eyesClosed = false, children }) {
       <ellipse cx={x - 17} cy="300" rx="13" ry="6" fill={INK} />
       <ellipse cx={x + 17} cy="300" rx="13" ry="6" fill={INK} />
       <rect x={x - 30} y="142" width="60" height="80" rx="26" fill={shirt} />
-      <path
-        d={`M${x - 24} 152L${left[0]} ${left[1]}M${x + 24} 152L${right[0]} ${right[1]}`}
-        stroke={shirt}
-        strokeWidth="16"
-        strokeLinecap="round"
-      />
-      {children}
-      <circle cx={left[0]} cy={left[1]} r="8" fill={SKIN} />
-      <circle cx={right[0]} cy={right[1]} r="8" fill={SKIN} />
-      <circle cx={x} cy="108" r="22" fill={SKIN} />
-      <path
-        d={`M${x - 22} 106C${x - 22} 82 ${x + 22} 82 ${x + 22} 106C${x + 14} 96 ${x - 14} 96 ${x - 22} 106Z`}
-        fill={HAIR}
-      />
-      {eyesClosed ? (
-        <path
-          d={`M${x - 11} 111Q${x - 7} 115 ${x - 3} 111M${x + 3} 111Q${x + 7} 115 ${x + 11} 111`}
-          stroke={INK}
-          strokeWidth="2.5"
-          strokeLinecap="round"
-        />
+      {holding ? (
+        <>
+          <path
+            d={`M${x - 24} 152L${left[0]} ${left[1]}M${x + 24} 152L${right[0]} ${right[1]}`}
+            stroke={shirt}
+            strokeWidth="16"
+            strokeLinecap="round"
+          />
+          {children}
+          <circle cx={left[0]} cy={left[1]} r="8" fill={SKIN} />
+          <circle cx={right[0]} cy={right[1]} r="8" fill={SKIN} />
+        </>
       ) : (
         <>
-          <circle cx={x - 7} cy="111" r="2.6" fill={INK} />
-          <circle cx={x + 7} cy="111" r="2.6" fill={INK} />
+          {/* Free hands: the left arm sways, the right arm waves. */}
+          <g className="onboard-flat__arm onboard-flat__arm--left" style={{ transformOrigin: `${x - 24}px 152px` }}>
+            <path
+              d={`M${x - 24} 152L${left[0]} ${left[1]}`}
+              stroke={shirt}
+              strokeWidth="16"
+              strokeLinecap="round"
+            />
+            <circle cx={left[0]} cy={left[1]} r="8" fill={SKIN} />
+          </g>
+          <g className="onboard-flat__arm onboard-flat__arm--right" style={{ transformOrigin: `${x + 24}px 152px` }}>
+            <path
+              d={`M${x + 24} 152L${right[0]} ${right[1]}`}
+              stroke={shirt}
+              strokeWidth="16"
+              strokeLinecap="round"
+            />
+            <circle cx={right[0]} cy={right[1]} r="8" fill={SKIN} />
+          </g>
         </>
       )}
-      <path
-        d={`M${x - 5} 119Q${x} 124 ${x + 5} 119`}
-        stroke={INK}
-        strokeWidth="3"
-        strokeLinecap="round"
-      />
+      <g className="onboard-flat__head" style={{ transformOrigin: `${x}px 130px` }}>
+        <circle cx={x} cy="108" r="22" fill={SKIN} />
+        <path
+          d={`M${x - 22} 106C${x - 22} 82 ${x + 22} 82 ${x + 22} 106C${x + 14} 96 ${x - 14} 96 ${x - 22} 106Z`}
+          fill={HAIR}
+        />
+        {eyesClosed ? (
+          <path
+            d={`M${x - 11} 111Q${x - 7} 115 ${x - 3} 111M${x + 3} 111Q${x + 7} 115 ${x + 11} 111`}
+            stroke={INK}
+            strokeWidth="2.5"
+            strokeLinecap="round"
+          />
+        ) : (
+          <>
+            <circle cx={x - 7} cy="111" r="2.6" fill={INK} />
+            <circle cx={x + 7} cy="111" r="2.6" fill={INK} />
+          </>
+        )}
+        <path
+          d={`M${x - 5} 119Q${x} 124 ${x + 5} 119`}
+          stroke={INK}
+          strokeWidth="3"
+          strokeLinecap="round"
+        />
+      </g>
     </g>
   );
 }
