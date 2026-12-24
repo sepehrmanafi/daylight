@@ -9,7 +9,8 @@ async function onboard(p) {
   await p.goto("/");
   await p.getByRole("button", { name: "Skip", exact: true }).click();
   await p.getByLabel("What should we call you?").fill("Sepehr");
-  for (let i = 0; i < 3; i++) await p.getByRole("button", { name: "Continue", exact: true }).click();
+  while (await p.getByRole("button", { name: "Continue", exact: true }).isVisible())
+    await p.getByRole("button", { name: "Continue", exact: true }).click();
   await p.getByRole("checkbox").uncheck().catch(() => {});
   await p.getByRole("button", { name: "Let the good days begin", exact: true }).click();
 }

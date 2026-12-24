@@ -1,0 +1,49 @@
+/* Reminder step in phone onboarding. Colours come from theme variables only. */
+.journey-reminder {
+  display: grid;
+  gap: 12px;
+  max-width: 420px;
+}
+.journey-reminder-actions {
+  display: grid;
+  gap: 10px;
+}
+.journey-reminder-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 18px;
+  border-radius: 999px;
+  font: 600 15px/1.2 system-ui, sans-serif;
+  cursor: pointer;
+}
+.journey-reminder-actions button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.journey-reminder-on {
+  border: 1px solid var(--ui-button, var(--ui-strong));
+  background: var(--ui-button, var(--ui-strong));
+  color: var(--ui-bg, #fff);
+}
+.journey-reminder-off {
+  border: 1px solid var(--ui-line);
+  background: transparent;
+  color: var(--ui-text);
+}
+.journey-reminder-steps {
+  display: grid;
+  gap: 8px;
+  max-width: 420px;
+  margin: 0;
+  padding-left: 20px;
+  color: var(--ui-text);
+  font: 500 15px/1.5 system-ui, sans-serif;
+}
+@media (prefers-reduced-motion: reduce) {
+  .journey-reminder-actions button {
+    transition: none;
+  }
+}

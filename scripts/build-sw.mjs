@@ -26,6 +26,22 @@ self.addEventListener('fetch', event => {
     if(response.ok) { const copy=response.clone(); caches.open(CACHE).then(cache=>cache.put(event.request,copy)); }
     return response;
   })));
+});
+self.addEventListener('push', event => {
+  let data = {};
+  try { data = event.data ? event.data.json() : {}; } catch (error) { data = {}; }
+  const title = typeof data.title === 'string' && data.title ? data.title : 'Daylight';
+  const body = typeof data.body === 'string' && data.body ? data.body : 'A calm moment for you.';
+  event.waitUntil(self.registration.showNotification(title, { body, icon: BASE + 'icon-192.png', badge: BASE + 'icon-192.png', tag: 'daylight-reminder', data: { url: BASE } }));
+});
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  const target = new URL(BASE, self.location.origin).href;
+  event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
+    const open = list.find(client => client.url.startsWith(new URL(BASE, self.location.origin).href));
+    if (open) return open.focus();
+    return self.clients.openWindow(target);
+  }));
 });`);
 const destination = process.env.DAYLIGHT_BUILD_TARGET === 'pages' ? 'docs' : 'web-release';
 fs.rmSync(destination, {recursive:true,force:true});

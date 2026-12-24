@@ -12,6 +12,7 @@ import {
   Timer,
   Target,
   ChevronRight,
+  Bell,
 } from "lucide-react";
 import { themeVars, useThemeChrome } from "./themes.js";
 import ThemePreview from "./ThemePreview.jsx";
@@ -29,10 +30,12 @@ import "./bottomBars.css";
 import "./journeyMotion.css";
 import "./journeyRefresh.css";
 import SparkBurst from "./MotionBurst.jsx";
+import { turnOnReminders, isIosBrowser, DEFAULT_SLOT } from "./reminders.js";
+import "./journeyReminder.css";
 
 const stories = [
   {
-    kicker: "WELCOME TO DAYLIGHT · STEP 1",
+    kicker: "WELCOME TO DAYLIGHT",
     title: (
       <>
         A calm space for
@@ -45,7 +48,7 @@ const stories = [
     color: "#f6c588",
   },
   {
-    kicker: "STREAMLINED WORKFLOW · STEP 2",
+    kicker: "STREAMLINED WORKFLOW",
     title: (
       <>
         Focus on what
@@ -58,7 +61,7 @@ const stories = [
     color: "#efc5d8",
   },
   {
-    kicker: "DEEP WORK WITHOUT LIMITS · STEP 3",
+    kicker: "DEEP WORK WITHOUT LIMITS",
     title: (
       <>
         Enter flow on
@@ -71,7 +74,7 @@ const stories = [
     color: "#d2c3ec",
   },
   {
-    kicker: "YOUR SANCTUARY · STEP 4",
+    kicker: "YOUR SANCTUARY",
     title: (
       <>
         Work with clarity,
@@ -85,24 +88,82 @@ const stories = [
   },
 ];
 
+// Phone adds one reminder step before the palette step. Desktop stays as it was.
+const REMINDER_STORY = {
+  kicker: "GENTLE REMINDERS",
+  title: (
+    <>
+      Little nudges,
+      <br />
+      <em>only if you wish.</em>
+    </>
+  ),
+  copy: "One calm reminder a day, at the time you choose. Never more, and never with your habit names.",
+  color: "#e1e7c8",
+};
+const SCREENS_PHONE = ["name", "areas", "rhythm", "reminder", "palette"];
+const SCREENS_DESKTOP = ["name", "areas", "rhythm", "palette"];
+const HEADINGS = {
+  name: "What should we call you?",
+  areas: "What matters to you?",
+  rhythm: "What feels manageable?",
+  palette: "Ready for a fresh start?",
+};
+const SUBHEADINGS = {
+  name: "A few small choices. A space that’s actually yours.",
+  areas: "Pick your life areas. We’ll make them your first projects.",
+  rhythm: "A realistic pace feels better than an impossible plan.",
+  palette: "Every space in Daylight begins right here.",
+};
+const REMINDER_NOTES = {
+  denied: "Notifications are blocked for Daylight. You can allow them later in your browser or phone settings.",
+  notset: "Reminders aren’t set up in this copy of Daylight yet. You can turn them on later in Settings.",
+  unsupported: "This browser can’t send reminders, so we’ll skip them for now.",
+};
+
 export default function SetupJourney({
   initialProfile,
   areas,
   themes,
   onFinish,
+  phone = false,
 }) {
   const [p, setP] = useState(initialProfile),
     [step, setStep] = useState(0),
     [direction, setDirection] = useState(1);
   const [furthest, setFurthest] = useState(0);
   const heading = useRef(null);
+  const screens = phone ? SCREENS_PHONE : SCREENS_DESKTOP;
+  const LAST = screens.length - 1;
+  const kind = screens[step];
+  const isPalette = kind === "palette";
+  const total = String(screens.length).padStart(2, "0");
+  const [ios] = useState(() => isIosBrowser());
+  const [remBusy, setRemBusy] = useState(false);
+  const [remMsg, setRemMsg] = useState("");
+
+  async function turnOn() {
+    setRemBusy(true);
+    setRemMsg("");
+    try {
+      await turnOnReminders(p.reminders?.slot || DEFAULT_SLOT);
+      change(step + 1);
+    } catch (e) {
+      setRemMsg(
+        REMINDER_NOTES[e?.message] ||
+          "We couldn’t turn reminders on just now. You can try again later in Settings.",
+      );
+    } finally {
+      setRemBusy(false);
+    }
+  }
 
   const upd = (key, value) => setP((prev) => ({ ...prev, [key]: value }));
 
   const change = (n) => {
-    n = Math.max(0, Math.min(3, n));
+    n = Math.max(0, Math.min(LAST, n));
     if (n > 1 && !p.areas.length) n = 1;
-    if (n === step || (n > step && step === 1 && !p.areas.length)) return;
+    if (n === step || (n > step && kind === "areas" && !p.areas.length)) return;
     setDirection(n > step ? 1 : -1);
     setStep(n);
     setFurthest((v) => Math.max(v, n));
@@ -113,7 +174,7 @@ export default function SetupJourney({
   };
 
   const next = () => {
-    if (step < 3) change(step + 1);
+    if (step < LAST) change(step + 1);
     else
       onFinish({
         ...p,
@@ -124,25 +185,26 @@ export default function SetupJourney({
 
   const swipe = useSwipe(
     () => {
-      if (step < 3) change(step + 1);
+      if (step < LAST) change(step + 1);
     },
     () => change(step - 1),
   );
 
-  const story = stories[step];
-  useThemeChrome(step === 3 ? p.theme : "sunshine");
+  const story =
+    kind === "reminder" ? REMINDER_STORY : stories[Math.min(step, 3)];
+  useThemeChrome(isPalette ? p.theme : "sunshine");
 
   return (
     <div
-      className={`setup-journey ${step === 3 ? "is-palette-step" : ""}`}
-      data-theme={step === 3 ? p.theme : undefined}
+      className={`setup-journey ${isPalette ? "is-palette-step" : ""}`}
+      data-theme={isPalette ? p.theme : undefined}
       style={{
         ...themeVars(p.theme),
-        "--story-color": step === 3 ? themes[p.theme].tokens.hero : story.color,
+        "--story-color": isPalette ? themes[p.theme].tokens.hero : story.color,
         "--journey-dir": direction,
       }}
     >
-      {step === 3 && (
+      {isPalette && (
         <div
           key={p.theme}
           className="journey-wash"
@@ -180,7 +242,7 @@ export default function SetupJourney({
           if (e.target.closest("button,input,textarea,select")) return;
           if (e.key === "ArrowRight") {
             e.preventDefault();
-            if (step < 3) change(step + 1);
+            if (step < LAST) change(step + 1);
           }
           if (e.key === "ArrowLeft") {
             e.preventDefault();
@@ -194,18 +256,18 @@ export default function SetupJourney({
           key={step}
           role="group"
           aria-roledescription="slide"
-          aria-label={`Step ${step + 1} of 4`}
+          aria-label={`Step ${step + 1} of ${screens.length}`}
         >
           {/* Animated Onboarding Poster with bespoke illustrations */}
           <section className="journey-poster">
             <div className="journey-art">
-              {step === 0 ? (
+              {kind === "name" ? (
                 <IllustrationStep1 />
-              ) : step === 1 ? (
+              ) : kind === "areas" ? (
                 <IllustrationStep2 />
-              ) : step === 2 ? (
+              ) : kind === "rhythm" ? (
                 <IllustrationStep3 />
-              ) : step === 3 && p.theme === "midnight" ? (
+              ) : isPalette && p.theme === "midnight" ? (
                 <>
                   <div className="midnight-flat-scene">
                     <IllustrationThemeStep4 key={p.theme} theme={p.theme} />
@@ -223,24 +285,26 @@ export default function SetupJourney({
                     <span>A little calm. A softer glow.</span>
                   </div>
                 </>
-              ) : step === 3 ? (
+              ) : isPalette ? (
                 <IllustrationThemeStep4 key={p.theme} theme={p.theme} />
               ) : (
                 <IllustrationStep4 />
               )}
-              <SparkBurst key={step === 3 ? `t-${p.theme}` : `s-${step}`} />
+              <SparkBurst key={isPalette ? `t-${p.theme}` : `s-${step}`} />
               <span className="journey-orbit">
                 <Sparkles size={23} />
               </span>
             </div>
             <div className="journey-story">
-              <span>{story.kicker}</span>
+              <span>
+                {story.kicker} · STEP {step + 1}
+              </span>
               <h2>{story.title}</h2>
               <p>{story.copy}</p>
             </div>
             <span className="poster-index">
               0{step + 1}
-              <i> / 04</i>
+              <i> / {total}</i>
             </span>
           </section>
 
@@ -248,31 +312,25 @@ export default function SetupJourney({
           <section className="journey-questions">
             <div className="journey-question-heading">
               <span className="journey-eyebrow">
-                MAKE IT YOURS · 0{step + 1} / 04
+                MAKE IT YOURS · 0{step + 1} / {total}
               </span>
               <h1 ref={heading} tabIndex={-1}>
-                {
-                  [
-                    "What should we call you?",
-                    "What matters to you?",
-                    "What feels manageable?",
-                    "Ready for a fresh start?",
-                  ][step]
-                }
+                {kind === "reminder"
+                  ? ios
+                    ? "Add Daylight to your Home Screen"
+                    : "Gentle reminders, if you want them"
+                  : HEADINGS[kind]}
               </h1>
               <p>
-                {
-                  [
-                    "A few small choices. A space that’s actually yours.",
-                    "Pick your life areas. We’ll make them your first projects.",
-                    "A realistic pace feels better than an impossible plan.",
-                    "Every space in Daylight begins right here.",
-                  ][step]
-                }
+                {kind === "reminder"
+                  ? ios
+                    ? "Reminders work from the app on your Home Screen."
+                    : "One calm reminder a day, at a time you choose."
+                  : SUBHEADINGS[kind]}
               </p>
             </div>
 
-            {step === 0 && (
+            {kind === "name" && (
               <>
                 <div className="journey-field">
                   <label htmlFor="name-input">What should we call you?</label>
@@ -336,7 +394,7 @@ export default function SetupJourney({
               </>
             )}
 
-            {step === 1 && (
+            {kind === "areas" && (
               <>
                 <div className="journey-areas">
                   {areas.map((a) => (
@@ -368,7 +426,7 @@ export default function SetupJourney({
               </>
             )}
 
-            {step === 2 && (
+            {kind === "rhythm" && (
               <>
                 <fieldset>
                   <legend className="sr-only">What feels like a good daily task goal?</legend>
@@ -426,7 +484,43 @@ export default function SetupJourney({
               </>
             )}
 
-            {step === 3 && (
+            {kind === "reminder" &&
+              (ios ? (
+                <ol className="journey-reminder-steps">
+                  <li>Tap the Share button in Safari.</li>
+                  <li>Choose “Add to Home Screen”.</li>
+                  <li>Open Daylight from your Home Screen to turn on reminders.</li>
+                </ol>
+              ) : (
+                <div className="journey-reminder">
+                  <div className="journey-reminder-actions">
+                    <button
+                      type="button"
+                      className="journey-reminder-on"
+                      disabled={remBusy}
+                      onClick={turnOn}
+                    >
+                      <Bell size={18} />
+                      {remBusy ? "Working…" : "Turn on reminders"}
+                    </button>
+                    <button
+                      type="button"
+                      className="journey-reminder-off"
+                      disabled={remBusy}
+                      onClick={() => change(step + 1)}
+                    >
+                      Not now
+                    </button>
+                  </div>
+                  {remMsg && (
+                    <p className="journey-helper" role="status">
+                      {remMsg}
+                    </p>
+                  )}
+                </div>
+              ))}
+
+            {isPalette && (
               <>
                 <fieldset>
                   <legend>Choose your everyday palette</legend>
@@ -504,7 +598,7 @@ export default function SetupJourney({
           <ArrowLeft size={21} />
         </button>
         <div className="journey-dots" aria-label="Onboarding progress">
-          {stories.map((_, i) => (
+          {screens.map((_, i) => (
             <button
               key={i}
               disabled={i > furthest}
@@ -518,10 +612,10 @@ export default function SetupJourney({
         </div>
         <button
           className="journey-next"
-          disabled={step === 1 && !p.areas.length}
+          disabled={kind === "areas" && !p.areas.length}
           onClick={next}
         >
-          {step === 3 ? "Let the good days begin" : "Continue"}
+          {isPalette ? "Let the good days begin" : "Continue"}
           <ArrowRight size={19} />
         </button>
       </footer>

@@ -6,7 +6,7 @@ async function onboard(p) {
   await p.goto("/");
   await p.getByRole("button", { name: "Skip", exact: true }).click();
   await p.getByLabel("What should we call you?").fill("Sepehr");
-  for (let i = 0; i < 3; i++)
+  while (await p.getByRole("button", { name: "Continue", exact: true }).isVisible())
     await p.getByRole("button", { name: "Continue", exact: true }).click();
   await p.getByRole("checkbox").uncheck().catch(() => {});
   await p.getByRole("button", { name: "Let the good days begin", exact: true }).click();
@@ -59,8 +59,8 @@ test.describe("Focus page on desktop", () => {
     await page.goto("/");
     await page.getByRole("button", { name: "Skip", exact: true }).click();
     await page.getByLabel("What should we call you?").fill("Sepehr");
-    for (let i = 0; i < 3; i++)
-      await page.getByRole("button", { name: "Continue", exact: true }).click();
+    while (await page.getByRole("button", { name: "Continue", exact: true }).isVisible())
+    await page.getByRole("button", { name: "Continue", exact: true }).click();
     await page.getByRole("checkbox").uncheck().catch(() => {});
     await page.getByRole("button", { name: "Let the good days begin", exact: true }).click();
     await page.getByRole("button", { name: "Focus", exact: true }).first().click();
