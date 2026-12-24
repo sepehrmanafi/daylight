@@ -16,6 +16,15 @@ html[data-theme="midnight"] body {
   background: #141820;
   color-scheme: dark;
 }
+html[data-theme="honey"],
+html[data-theme="honey"] body {
+  background: #fdf3e4;
+}
+html[data-theme="dusk"],
+html[data-theme="dusk"] body {
+  background: #121a22;
+  color-scheme: dark;
+}
 .app[data-theme],
 .setup-journey.is-palette-step {
   --ink: var(--ui-text);
@@ -716,6 +725,9 @@ html[data-theme="midnight"] body {
 }
 .journey-palettes > button[data-theme-option="midnight"] > i {
   color: #e6d9ff;
+}
+.journey-palettes > button[data-theme-option="dusk"] > i {
+  color: #e2f0f6;
 }
 .journey-palettes > button > span {
   font-size: 12px;

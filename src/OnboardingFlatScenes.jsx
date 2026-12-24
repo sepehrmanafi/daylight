@@ -460,9 +460,80 @@ function MidnightScene() {
   );
 }
 
+function hexPoints(cx, cy, r) {
+  return Array.from({ length: 6 }, (_, i) => {
+    const a = (Math.PI / 3) * i + Math.PI / 6;
+    return `${(cx + r * Math.cos(a)).toFixed(1)},${(cy + r * Math.sin(a)).toFixed(1)}`;
+  }).join(" ");
+}
+
+function HoneyScene() {
+  const cells = [
+    [48, 78, 22, "#f5c98a"], [84, 56, 22, "#f1b869"], [84, 100, 22, "#f7d59e"],
+    [262, 226, 22, "#f1b869"], [298, 204, 22, "#f7d59e"], [298, 248, 22, "#f5c98a"],
+  ];
+  return (
+    <>
+      <path
+        d="M70 80C110 40 250 40 292 96C326 142 316 232 262 268C200 304 110 296 70 236C40 190 36 118 70 80Z"
+        fill="#fbe1b8"
+        className="onboard-flat__blob"
+      />
+      {cells.map(([x, y, r, fill], i) => (
+        <polygon
+          key={i}
+          points={hexPoints(x, y, r)}
+          fill={fill}
+          stroke={INK}
+          strokeWidth="2.5"
+          className="onboard-flat__float"
+          style={{ animationDelay: `${-i * 0.6}s` }}
+        />
+      ))}
+      <Rings x={120} y={150} />
+      <Person x={120} shirt="#e8a24a" left={[100, 196]} right={[178, 150]} />
+      <Buddy x={40} y={214} body="#ffd27a" delay="0s" />
+      <Buddy x={206} y={256} body="#ffb3a1" delay="-1.2s" />
+      <Burst x={120} y={100} />
+    </>
+  );
+}
+
+function DuskScene() {
+  const stars = [
+    [56, 56, 7, 0], [110, 30, 5, -1.1], [262, 50, 6, -0.6], [300, 140, 5, -1.8], [44, 150, 5, -1.4],
+  ];
+  return (
+    <>
+      <path
+        d="M60 90C40 160 30 240 100 270C180 300 280 280 300 190C320 100 260 40 180 40C110 40 80 50 60 90Z"
+        fill="#2a3f52"
+        className="onboard-flat__blob"
+      />
+      {stars.map(([x, y, s, d], i) => (
+        <path
+          key={i}
+          d={sparkle(x, y, s)}
+          fill="#fff6d8"
+          className="mid-twinkle"
+          style={{ "--delay": `${d}s` }}
+        />
+      ))}
+      <circle cx="240" cy="168" r="44" fill="#f2a57a" stroke={INK} strokeWidth="3" className="onboard-flat__float" />
+      <path d="M0 262C60 226 130 232 190 268L190 320L0 320Z" fill="#1f3a44" />
+      <path d="M150 300C210 270 270 274 340 300L340 320L150 320Z" fill="#274a50" />
+      <Rings x={120} y={150} />
+      <Person x={120} shirt="#8fb9c9" left={[100, 196]} right={[150, 196]} eyesClosed />
+      <Buddy x={40} y={214} body="#9cc9d8" delay="0s" />
+      <Buddy x={296} y={222} body="#c9b8f0" delay="-1.2s" />
+      <Burst x={120} y={100} />
+    </>
+  );
+}
+
 export function FlatThemeScene({ theme }) {
   const scene =
-    theme === "blossom" ? <BlossomScene /> : theme === "sage" ? <SageScene /> : theme === "midnight" ? <MidnightScene /> : <SunshineScene />;
+    theme === "blossom" ? <BlossomScene /> : theme === "sage" ? <SageScene /> : theme === "midnight" ? <MidnightScene /> : theme === "honey" ? <HoneyScene /> : theme === "dusk" ? <DuskScene /> : <SunshineScene />;
   return (
     <div className={`onboard-svg-scene scene-theme scene-${theme}`} aria-hidden="true">
       <svg viewBox="0 0 340 320" fill="none" xmlns="http://www.w3.org/2000/svg">
