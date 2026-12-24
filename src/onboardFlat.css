@@ -12,13 +12,84 @@
 .onboard-flat__float--late {
   animation-delay: -2.4s;
 }
+/* The figure crouches, jumps, and lands with a squash, then rests. */
 @keyframes onboard-flat-bob {
   0%,
   100% {
-    transform: translateY(0);
+    transform: translateY(0) scale(1, 1);
+  }
+  8% {
+    transform: translateY(0) scale(1.05, 0.93);
+  }
+  18% {
+    transform: translateY(-24px) scale(0.97, 1.05);
+  }
+  28% {
+    transform: translateY(0) scale(1.07, 0.91);
+  }
+  34% {
+    transform: translateY(0) scale(1, 1);
+  }
+}
+.onboard-flat__figure {
+  animation-duration: 3.8s;
+}
+
+/* The head nods and tilts, as if looking around. */
+.onboard-flat__head {
+  transform-box: view-box;
+  animation: onboard-flat-nod 4.6s ease-in-out infinite;
+}
+@keyframes onboard-flat-nod {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(-7deg);
   }
   50% {
-    transform: translateY(-4px);
+    transform: rotate(0deg);
+  }
+  75% {
+    transform: rotate(6deg);
+  }
+}
+
+/* The free right arm waves; the free left arm sways. */
+.onboard-flat__arm {
+  transform-box: view-box;
+}
+.onboard-flat__arm--right {
+  animation: onboard-flat-wave 2.8s ease-in-out infinite;
+}
+.onboard-flat__arm--left {
+  animation: onboard-flat-arm-sway 4s ease-in-out infinite;
+}
+@keyframes onboard-flat-wave {
+  0%,
+  10%,
+  55%,
+  100% {
+    transform: rotate(0deg);
+  }
+  15%,
+  29%,
+  43% {
+    transform: rotate(-40deg);
+  }
+  22%,
+  36% {
+    transform: rotate(-22deg);
+  }
+}
+@keyframes onboard-flat-arm-sway {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(6deg);
   }
 }
 @keyframes onboard-flat-float {
@@ -32,7 +103,15 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .onboard-flat__figure,
-  .onboard-flat__float {
+  .onboard-flat__float,
+  .onboard-flat__head,
+  .onboard-flat__arm--right,
+  .onboard-flat__arm--left {
+    animation: none;
+  }
+  .setup-journey :is(.journey-purposes, .journey-areas, .journey-routine, .journey-palettes, .journey-recap, .journey-question-heading, .journey-examples, .journey-helper) > * ,
+  .setup-journey .journey-examples,
+  .setup-journey .journey-helper {
     animation: none;
   }
 }
@@ -284,5 +363,51 @@
   .mid-twinkle,
   .mid-moon {
     animation: none;
+  }
+}
+
+/* Question screens (phone only): headings and options pop in one after another. */
+@media (max-width: 767px) {
+  .setup-journey :is(.journey-purposes, .journey-areas, .journey-routine, .journey-palettes, .journey-recap) > :nth-child(1),
+  .setup-journey .journey-question-heading > :nth-child(1) {
+    --stagger: 0;
+  }
+  .setup-journey :is(.journey-purposes, .journey-areas, .journey-routine, .journey-palettes, .journey-recap) > :nth-child(2),
+  .setup-journey .journey-question-heading > :nth-child(2) {
+    --stagger: 1;
+  }
+  .setup-journey :is(.journey-purposes, .journey-areas, .journey-routine, .journey-palettes, .journey-recap) > :nth-child(3),
+  .setup-journey .journey-question-heading > :nth-child(3) {
+    --stagger: 2;
+  }
+  .setup-journey :is(.journey-purposes, .journey-areas, .journey-routine, .journey-palettes, .journey-recap) > :nth-child(4) {
+    --stagger: 3;
+  }
+  .setup-journey :is(.journey-purposes, .journey-areas, .journey-routine, .journey-palettes, .journey-recap) > :nth-child(5) {
+    --stagger: 4;
+  }
+  .setup-journey :is(.journey-purposes, .journey-areas, .journey-routine, .journey-palettes, .journey-recap) > :nth-child(n + 6) {
+    --stagger: 5;
+  }
+  .setup-journey .journey-question-heading > *,
+  .setup-journey .journey-purposes > :not(.selected),
+  .setup-journey .journey-areas > :not(.selected),
+  .setup-journey .journey-routine > :not(.selected),
+  .setup-journey .journey-palettes > :not(.selected),
+  .setup-journey .journey-recap > *,
+  .setup-journey .journey-examples,
+  .setup-journey .journey-helper {
+    animation: onboard-pop-in 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.15) backwards;
+    animation-delay: calc(var(--stagger, 0) * 80ms + 140ms);
+  }
+}
+@keyframes onboard-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
   }
 }
