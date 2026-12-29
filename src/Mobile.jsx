@@ -45,6 +45,15 @@ import ProjectArtwork from "./ProjectArtwork.jsx";
 import HomeWinsCard from "./HomeWinsCard.jsx";
 import "./experience.css";
 const photo = (n) => `${import.meta.env.BASE_URL}images/${n}.jpg`;
+// "A moment for you" picture, one per palette.
+const MOMENT_IMAGES = {
+  sunshine: "moment-sunshine",
+  blossom: "moment-blossom",
+  sage: "moment-sage",
+  midnight: "moment-midnight",
+  honey: "moment-honey",
+  dusk: "moment-dusk",
+};
 // Project covers (phone): one people-free photo per project type, picked by name.
 const projectPhoto = (name = "") => {
   const norm = name.toLowerCase();
@@ -378,6 +387,7 @@ function MobileHome({
   completed,
   focusMinutes,
   recent,
+  theme,
 }) {
   const planned = data.tasks
     .filter(
@@ -485,7 +495,7 @@ function MobileHome({
           onClick={() => onModal({ type: "reflection" })}
         >
           <img
-            src={photo("mindful-morning")}
+            src={photo(MOMENT_IMAGES[theme] || "moment-sunshine")}
             alt="A smiling sun over quiet green hills"
           />
           <div>
@@ -1396,6 +1406,7 @@ export function MobileBrowse({ data, onGo, onModal }) {
 export default function MobileExperience({
   data,
   view,
+  theme,
   onGo,
   onModal,
   onAdd,
@@ -1502,6 +1513,7 @@ export default function MobileExperience({
           {view === "My day" ? (
             <MobileHome
               {...shared}
+              theme={theme}
               selected={selected}
               onSelect={onSelect}
               onFocus={onFocus}

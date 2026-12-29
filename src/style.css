@@ -4901,7 +4901,7 @@ kbd {
   opacity: 0.88;
   transition: transform 0.4s cubic-bezier(0.2, 1, 0.3, 1), opacity 0.3s;
 }
-.app.theme-midnight .project-photo img {
+:is(.app.theme-midnight, .app.theme-dusk) .project-photo img {
   mix-blend-mode: luminosity;
   opacity: 0.65;
 }
@@ -4927,7 +4927,7 @@ kbd {
   mix-blend-mode: multiply;
   opacity: 0.6;
 }
-.app.theme-midnight .project-banner > img {
+:is(.app.theme-midnight, .app.theme-dusk) .project-banner > img {
   mix-blend-mode: luminosity;
   opacity: 0.45;
 }
@@ -5066,7 +5066,7 @@ kbd {
   overflow: hidden;
 }
 
-[data-theme="midnight"] .zen-focus-container {
+:is([data-theme="midnight"], [data-theme="dusk"]) .zen-focus-container {
   background: #1b202c;
   border-color: rgba(255, 255, 255, 0.08);
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
@@ -5090,7 +5090,7 @@ kbd {
   gap: 4px;
 }
 
-[data-theme="midnight"] .zen-mode-pills {
+:is([data-theme="midnight"], [data-theme="dusk"]) .zen-mode-pills {
   background: rgba(255, 255, 255, 0.06);
 }
 
@@ -5113,7 +5113,7 @@ kbd {
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
 }
 
-[data-theme="midnight"] .zen-pill-btn.active {
+:is([data-theme="midnight"], [data-theme="dusk"]) .zen-pill-btn.active {
   background: #2a3142;
   color: #ffffff;
 }
@@ -5168,7 +5168,7 @@ kbd {
   color: #ffffff;
 }
 
-[data-theme="midnight"] .zen-sound-chip.active {
+:is([data-theme="midnight"], [data-theme="dusk"]) .zen-sound-chip.active {
   background: #ffffff;
   color: #1a1e28;
 }
@@ -5206,7 +5206,7 @@ kbd {
   border: 1px solid rgba(0, 0, 0, 0.06);
 }
 
-[data-theme="midnight"] .zen-intent-select-wrap {
+:is([data-theme="midnight"], [data-theme="dusk"]) .zen-intent-select-wrap {
   background: rgba(255, 255, 255, 0.05);
   border-color: rgba(255, 255, 255, 0.08);
 }
@@ -5261,7 +5261,7 @@ kbd {
   stroke: rgba(0, 0, 0, 0.06);
 }
 
-[data-theme="midnight"] .zen-dial-track {
+:is([data-theme="midnight"], [data-theme="dusk"]) .zen-dial-track {
   stroke: rgba(255, 255, 255, 0.08);
 }
 
@@ -5274,7 +5274,7 @@ kbd {
 [data-theme="sunshine"] .zen-dial-progress { stroke: #d9903b; }
 [data-theme="blossom"] .zen-dial-progress { stroke: #d26e95; }
 [data-theme="sage"] .zen-dial-progress { stroke: #5b7364; }
-[data-theme="midnight"] .zen-dial-progress { stroke: #99aaff; }
+:is([data-theme="midnight"], [data-theme="dusk"]) .zen-dial-progress { stroke: #99aaff; }
 
 .zen-dial-inner {
   display: flex;
@@ -5387,7 +5387,7 @@ kbd {
   transition: transform 0.15s, background 0.2s;
 }
 
-[data-theme="midnight"] .zen-btn-primary {
+:is([data-theme="midnight"], [data-theme="dusk"]) .zen-btn-primary {
   background: #5b73ff;
   color: #ffffff;
 }
@@ -5397,7 +5397,7 @@ kbd {
   background: #15110e;
 }
 
-[data-theme="midnight"] .zen-btn-primary:hover {
+:is([data-theme="midnight"], [data-theme="dusk"]) .zen-btn-primary:hover {
   background: #475be8;
 }
 
@@ -5416,7 +5416,7 @@ kbd {
   transition: all 0.2s;
 }
 
-[data-theme="midnight"] .zen-btn-secondary {
+:is([data-theme="midnight"], [data-theme="dusk"]) .zen-btn-secondary {
   background: rgba(255, 255, 255, 0.06);
   border-color: rgba(255, 255, 255, 0.1);
 }

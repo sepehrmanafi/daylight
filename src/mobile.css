@@ -3010,7 +3010,7 @@
   width: 100%;
   object-fit: cover;
 }
-.app.theme-midnight .m-project-strip .project-photo-wrapper img {
+:is(.app.theme-midnight, .app.theme-dusk) .m-project-strip .project-photo-wrapper img {
   mix-blend-mode: luminosity;
   opacity: 0.65;
 }
@@ -3039,7 +3039,7 @@
   mix-blend-mode: multiply;
   opacity: 0.88;
 }
-.app.theme-midnight .m-project-wide .project-photo-wrapper img {
+:is(.app.theme-midnight, .app.theme-dusk) .m-project-wide .project-photo-wrapper img {
   mix-blend-mode: luminosity;
   opacity: 0.65;
 }
@@ -3079,7 +3079,7 @@
   mix-blend-mode: multiply;
   opacity: 0.55;
 }
-.app.theme-midnight .m-project-hero > img {
+:is(.app.theme-midnight, .app.theme-dusk) .m-project-hero > img {
   mix-blend-mode: luminosity;
   opacity: 0.45;
 }
@@ -3253,7 +3253,7 @@
     display: none;
   }
   .m-project-wide .project-photo-wrapper img,
-  .app.theme-midnight .m-project-wide .project-photo-wrapper img {
+  :is(.app.theme-midnight, .app.theme-dusk) .m-project-wide .project-photo-wrapper img {
     mix-blend-mode: normal;
     opacity: 1;
     position: absolute;

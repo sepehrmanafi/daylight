@@ -1,0 +1,142 @@
+/* Focus page colours follow the active palette (theme variables), and every control
+   is at least 44px tall so it is easy to tap on a phone. Loaded last so it wins over
+   the older per-theme rules in style.css. */
+
+.app[data-theme] .zen-focus-container {
+  background: var(--ui-surface);
+  border-color: var(--ui-line);
+  color: var(--ui-text);
+  box-shadow: 0 12px 40px color-mix(in srgb, var(--ui-strong) 10%, transparent);
+}
+
+/* Top row: Focus / Short break */
+.app[data-theme] .zen-mode-pills {
+  background: var(--ui-raised);
+}
+.app[data-theme] .zen-pill-btn {
+  min-height: 44px;
+  padding: 10px 20px;
+  opacity: 1;
+  color: var(--ui-muted);
+}
+.app[data-theme] .zen-pill-btn.active {
+  background: var(--ui-button);
+  color: var(--ui-buttonInk);
+  box-shadow: none;
+}
+
+/* Sound controls */
+.app[data-theme] .zen-sound-toggle {
+  min-height: 44px;
+  padding: 10px 16px;
+  background: var(--ui-soft);
+  border-color: var(--ui-line);
+  color: var(--ui-text);
+}
+.app[data-theme] .zen-sound-toggle.active {
+  background: var(--ui-accent);
+  border-color: var(--ui-accent);
+  color: var(--ui-accentInk);
+}
+.app[data-theme] .zen-sound-chip {
+  min-height: 40px;
+  padding: 8px 14px;
+  background: var(--ui-raised);
+  color: var(--ui-text);
+}
+.app[data-theme] .zen-sound-chip.active {
+  background: var(--ui-button);
+  color: var(--ui-buttonInk);
+}
+
+/* Task / intention picker */
+.app[data-theme] .zen-intent-kicker {
+  color: var(--ui-muted);
+  opacity: 1;
+}
+.app[data-theme] .zen-intent-select-wrap {
+  min-height: 44px;
+  background: var(--ui-soft);
+  border-color: var(--ui-line);
+}
+.app[data-theme] .zen-intent-select {
+  color: var(--ui-text);
+  min-height: 40px;
+}
+
+/* Timer ring and aura */
+.app[data-theme] .zen-dial-track {
+  stroke: var(--ui-line);
+}
+.app[data-theme] .zen-dial-progress {
+  stroke: var(--ui-strong);
+}
+.app[data-theme] .zen-aura-pulse {
+  background: radial-gradient(circle, color-mix(in srgb, var(--ui-accent) 22%, transparent) 0%, transparent 70%);
+}
+.app[data-theme] .is-running .zen-aura-pulse {
+  background: radial-gradient(circle, color-mix(in srgb, var(--ui-accent) 34%, transparent) 0%, transparent 75%);
+}
+.app[data-theme] .zen-status-indicator,
+.app[data-theme] .zen-total-duration,
+.app[data-theme] .zen-finish-time {
+  color: var(--ui-muted);
+  opacity: 1;
+}
+
+/* Duration +/- and actions */
+.app[data-theme] .zen-adjust-btn {
+  min-height: 44px;
+  min-width: 44px;
+  justify-content: center;
+  color: var(--ui-text);
+  border-color: var(--ui-line);
+  background: var(--ui-soft);
+}
+.app[data-theme] .zen-adjust-btn:hover {
+  background: var(--ui-raised);
+}
+.app[data-theme] .zen-btn-primary {
+  min-height: 52px;
+  background: var(--ui-button);
+  color: var(--ui-buttonInk);
+}
+.app[data-theme] .zen-btn-primary:hover {
+  background: var(--ui-strong);
+}
+.app[data-theme] .zen-btn-secondary {
+  min-height: 48px;
+  background: var(--ui-raised);
+  color: var(--ui-text);
+  border-color: var(--ui-line);
+}
+.app[data-theme] .zen-btn-secondary:hover {
+  background: var(--ui-selected);
+}
+
+/* Phone: centre the header and controls, and let them wrap neatly */
+@media (max-width: 767px) {
+  .app[data-theme] .zen-focus-header,
+  .app[data-theme] .zen-sound-controls {
+    justify-content: center;
+  }
+  .app[data-theme] .zen-sound-controls {
+    width: 100%;
+  }
+  .app[data-theme] .zen-actions {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+}
+
+/* Phone: a slightly smaller timer ring and tighter spacing, so the clock sits above the bottom bar. */
+@media (max-width: 767px) {
+  .app[data-theme] .zen-focus-container.is-phone .zen-focus-stage {
+    margin: 18px 0;
+    gap: 16px;
+  }
+  .app[data-theme] .zen-focus-container.is-phone .zen-dial-wrapper {
+    width: 236px;
+    height: 236px;
+  }
+}

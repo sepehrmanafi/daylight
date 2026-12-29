@@ -1568,6 +1568,7 @@ function App() {
           <MobileExperience
             data={data}
             view={view}
+            theme={activeTheme}
             onGo={go}
             onModal={setModal}
             onAdd={newTask}
