@@ -143,69 +143,69 @@ export function startAmbientSound(mode = "brown", volume = 0.5) {
       filter.connect(masterGain);
       noise.start();
       nodes.push(noise, filter);
-    } else if (mode === "forest") {
-      // Forest breeze + subtle harmonic singing tone
+    } else if (mode === "pink") {
+      // Pink noise: even energy across low and high tones, a steady masker for focus
       const buffer = ctx.createBuffer(2, ctx.sampleRate * 4, ctx.sampleRate);
       for (let ch = 0; ch < 2; ch++) {
         const data = buffer.getChannelData(ch);
-        let last = 0;
+        let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
         for (let i = 0; i < data.length; i++) {
-          last = (last + 0.012 * (Math.random() * 2 - 1)) / 1.012;
-          data[i] = last * 3.5;
+          const white = Math.random() * 2 - 1;
+          b0 = 0.99886 * b0 + white * 0.0555179;
+          b1 = 0.99332 * b1 + white * 0.0750759;
+          b2 = 0.96900 * b2 + white * 0.1538520;
+          b3 = 0.86650 * b3 + white * 0.3104856;
+          b4 = 0.55000 * b4 + white * 0.5329522;
+          b5 = -0.7616 * b5 - white * 0.0168980;
+          data[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.11;
+          b6 = white * 0.115926;
         }
       }
       const noise = ctx.createBufferSource();
       noise.buffer = buffer;
       noise.loop = true;
 
-      // Slow LFO wind modulation
+      const lowpass = ctx.createBiquadFilter();
+      lowpass.type = "lowpass";
+      lowpass.frequency.setValueAtTime(2200, ctx.currentTime);
+
+      noise.connect(lowpass);
+      lowpass.connect(masterGain);
+      noise.start();
+      nodes.push(noise, lowpass);
+    } else if (mode === "waves") {
+      // Ocean waves: soft low noise with a slow swell that rises and falls every ~11 seconds
+      const buffer = ctx.createBuffer(1, ctx.sampleRate * 4, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      let last = 0;
+      for (let i = 0; i < data.length; i++) {
+        last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02;
+        data[i] = last * 3.5;
+      }
+      const noise = ctx.createBufferSource();
+      noise.buffer = buffer;
+      noise.loop = true;
+
+      const lowpass = ctx.createBiquadFilter();
+      lowpass.type = "lowpass";
+      lowpass.frequency.setValueAtTime(700, ctx.currentTime);
+
+      const swell = ctx.createGain();
+      swell.gain.setValueAtTime(0.5, ctx.currentTime);
       const lfo = ctx.createOscillator();
+      lfo.frequency.setValueAtTime(0.09, ctx.currentTime);
       const lfoGain = ctx.createGain();
-      lfo.frequency.setValueAtTime(0.2, ctx.currentTime);
-      lfoGain.gain.setValueAtTime(150, ctx.currentTime);
-
-      const filter = ctx.createBiquadFilter();
-      filter.type = "lowpass";
-      filter.frequency.setValueAtTime(320, ctx.currentTime);
-
+      lfoGain.gain.setValueAtTime(0.45, ctx.currentTime);
       lfo.connect(lfoGain);
-      lfoGain.connect(filter.frequency);
+      lfoGain.connect(swell.gain);
 
-      noise.connect(filter);
-      filter.connect(masterGain);
+      noise.connect(lowpass);
+      lowpass.connect(swell);
+      swell.connect(masterGain);
 
       lfo.start();
       noise.start();
-      nodes.push(noise, lfo, lfoGain, filter);
-    } else if (mode === "binaural") {
-      // 432 Hz Alpha wave binaural drone for calm deep concentration
-      const baseFreq = 216; // A3 harmonic
-      const beatFreq = 10; // 10 Hz Alpha wave
-
-      const oscL = ctx.createOscillator();
-      const oscR = ctx.createOscillator();
-      const merger = ctx.createChannelMerger(2);
-
-      oscL.type = "sine";
-      oscL.frequency.setValueAtTime(baseFreq, ctx.currentTime);
-
-      oscR.type = "sine";
-      oscR.frequency.setValueAtTime(baseFreq + beatFreq, ctx.currentTime);
-
-      const gainL = ctx.createGain();
-      const gainR = ctx.createGain();
-      gainL.gain.value = 0.15;
-      gainR.gain.value = 0.15;
-
-      oscL.connect(gainL);
-      gainR.connect(merger, 0, 1);
-      gainL.connect(merger, 0, 0);
-      oscR.connect(gainR);
-
-      merger.connect(masterGain);
-      oscL.start();
-      oscR.start();
-      nodes.push(oscL, oscR, gainL, gainR, merger);
+      nodes.push(noise, lowpass, swell, lfo, lfoGain);
     }
 
     currentAmbient = {

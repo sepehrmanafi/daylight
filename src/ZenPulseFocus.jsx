@@ -13,14 +13,12 @@ import {
   Sparkles,
   Zap,
   Coffee,
-  Waves,
-  TreePine,
-  Wind,
 } from "lucide-react";
 import { playChime, playHalfwayChime, startAmbientSound, stopAmbientSound } from "./audio.js";
 import { FocusCompanion, FocusPetalRing, FocusCelebrate } from "./FocusRefresh.jsx";
 import "./flatControls.css";
 import "./bottomBars.css";
+import "./focusThemed.css";
 
 /**
  * ZenPulseFocus: A calm, ultra-minimalist, editorial focus environment.
@@ -30,7 +28,7 @@ import "./bottomBars.css";
  * Supports:
  * - Free open-ended focus mode (stopwatch counting up) OR customizable target countdown.
  * - Quick +5m / -5m micro-adjustments on the fly.
- * - Ambient noise selector (Brown noise, gentle rain, forest breeze, alpha waves).
+ * - Ambient noise selector (Brown noise, pink noise, gentle rain, ocean waves).
  * - Distraction-free zen minimalism with generous whitespace, crisp modern typography.
  */
 export default function ZenPulseFocus({
@@ -212,9 +210,9 @@ export default function ZenPulseFocus({
             <div className="zen-sound-options" aria-label="Sound choice">
               {[
                 { id: "brown", label: "Brown noise" },
+                { id: "pink", label: "Pink noise" },
                 { id: "rain", label: "Gentle rain" },
-                { id: "forest", label: "Forest breeze" },
-                { id: "binaural", label: "Alpha waves" },
+                { id: "waves", label: "Ocean waves" },
               ].map((s) => (
                 <button
                   key={s.id}

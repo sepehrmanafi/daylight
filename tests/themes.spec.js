@@ -22,9 +22,9 @@ const palette = {
     card: "rgb(52, 50, 74)",
   },
   honey: {
-    bg: "rgb(253, 240, 239)",
-    hero: "rgb(246, 194, 187)",
-    card: "rgb(251, 207, 200)",
+    bg: "rgb(249, 220, 216)",
+    hero: "rgb(240, 143, 138)",
+    card: "rgb(246, 169, 160)",
   },
   dusk: {
     bg: "rgb(16, 26, 20)",

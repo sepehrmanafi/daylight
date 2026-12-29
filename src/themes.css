@@ -11,14 +11,14 @@ html[data-theme="sage"],
 html[data-theme="sage"] body {
   background: #eef5e9;
 }
-html[data-theme="midnight"],
-html[data-theme="midnight"] body {
+html:is([data-theme="midnight"], [data-theme="dusk"]),
+html:is([data-theme="midnight"], [data-theme="dusk"]) body {
   background: #141820;
   color-scheme: dark;
 }
 html[data-theme="honey"],
 html[data-theme="honey"] body {
-  background: #fdf0ef;
+  background: #f9dcd8;
 }
 html[data-theme="dusk"],
 html[data-theme="dusk"] body {
@@ -857,26 +857,26 @@ html[data-theme="dusk"] body {
   color: #c7c0d9;
 }
 /* Midnight is a designed dark palette, not an image inversion filter. */
-.app.theme-midnight {
+:is(.app.theme-midnight, .app.theme-dusk) {
   color-scheme: dark;
 }
-.app.theme-midnight .m-hero > img {
+:is(.app.theme-midnight, .app.theme-dusk) .m-hero > img {
   mix-blend-mode: normal;
   opacity: 0.75;
   mask-image: linear-gradient(90deg, transparent, #000 55%);
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 55%);
 }
-.app.theme-midnight :is(.m-task-card > .tiny-art, .hero-art > img) {
+:is(.app.theme-midnight, .app.theme-dusk) :is(.m-task-card > .tiny-art, .hero-art > img) {
   opacity: 0.88;
 }
-.app.theme-midnight .hero-lavender {
+:is(.app.theme-midnight, .app.theme-dusk) .hero-lavender {
   background: #4b405b;
 }
-.app.theme-midnight .hero-note {
+:is(.app.theme-midnight, .app.theme-dusk) .hero-note {
   background: #ece7da;
   color: #424337;
 }
-.app.theme-midnight
+:is(.app.theme-midnight, .app.theme-dusk)
   :is(
     .m-ritual-tile h3,
     .m-ritual-tile > svg,
@@ -890,10 +890,10 @@ html[data-theme="dusk"] body {
   ) {
   color: var(--ui-text);
 }
-.app.theme-midnight .m-ritual-tile > span {
+:is(.app.theme-midnight, .app.theme-dusk) .m-ritual-tile > span {
   border-color: var(--ui-line);
 }
-.app.theme-midnight
+:is(.app.theme-midnight, .app.theme-dusk)
   :is(
     .m-habit-name > span:first-child,
     .habit-icon,
@@ -903,22 +903,22 @@ html[data-theme="dusk"] body {
   background: var(--ui-raised) !important;
   color: var(--ui-accent);
 }
-.app.theme-midnight .m-habit-name > svg {
+:is(.app.theme-midnight, .app.theme-dusk) .m-habit-name > svg {
   color: var(--ui-muted);
 }
-.app.theme-midnight .priority-badge.high {
+:is(.app.theme-midnight, .app.theme-dusk) .priority-badge.high {
   background: #4a303b;
   color: #ffc6c1;
 }
-.app.theme-midnight .priority-badge.medium {
+:is(.app.theme-midnight, .app.theme-dusk) .priority-badge.medium {
   background: #40392a;
   color: #f8dd97;
 }
-.app.theme-midnight .priority-badge.low {
+:is(.app.theme-midnight, .app.theme-dusk) .priority-badge.low {
   background: #293e37;
   color: #bbe2b4;
 }
-.app.theme-midnight
+:is(.app.theme-midnight, .app.theme-dusk)
   :is(
     .m-browse-grid > button,
     .m-browse-grid > button:nth-child(3n),
@@ -928,7 +928,7 @@ html[data-theme="dusk"] body {
   color: var(--ui-text);
   border-color: var(--ui-line);
 }
-.app.theme-midnight
+:is(.app.theme-midnight, .app.theme-dusk)
   :is(
     .m-browse-settings,
     .m-browse-settings > svg,
@@ -937,46 +937,46 @@ html[data-theme="dusk"] body {
   ) {
   color: var(--ui-text);
 }
-.app.theme-midnight .m-reflect-feature {
+:is(.app.theme-midnight, .app.theme-dusk) .m-reflect-feature {
   background: var(--ui-raised);
 }
-.app.theme-midnight .m-reflect-feature > div {
+:is(.app.theme-midnight, .app.theme-dusk) .m-reflect-feature > div {
   background: linear-gradient(90deg, #292f3e 47%, #292f3edb 66%, transparent);
 }
-.app.theme-midnight .m-reflect-feature > img {
+:is(.app.theme-midnight, .app.theme-dusk) .m-reflect-feature > img {
   mix-blend-mode: normal;
   opacity: 0.75;
 }
-.app.theme-midnight .m-reflect-feature :is(h3, small, div > span) {
+:is(.app.theme-midnight, .app.theme-dusk) .m-reflect-feature :is(h3, small, div > span) {
   color: var(--ui-text);
 }
-.app.theme-midnight .m-journal-tile {
+:is(.app.theme-midnight, .app.theme-dusk) .m-journal-tile {
   background: #3d4130;
 }
-.app.theme-midnight .m-journal-tile > img {
+:is(.app.theme-midnight, .app.theme-dusk) .m-journal-tile > img {
   opacity: 0.45;
 }
-.app.theme-midnight .m-journal-tile :is(h3, span, p) {
+:is(.app.theme-midnight, .app.theme-dusk) .m-journal-tile :is(h3, span, p) {
   color: #f8f4df;
 }
-.app.theme-midnight .m-journal-tile > div {
+:is(.app.theme-midnight, .app.theme-dusk) .m-journal-tile > div {
   background: linear-gradient(180deg, #252c2680, transparent);
 }
-.app.theme-midnight .m-journal-tile .m-tile-link {
+:is(.app.theme-midnight, .app.theme-dusk) .m-journal-tile .m-tile-link {
   background: #252c26;
   color: #f8f4df;
 }
-.app.theme-midnight .m-habits-hero > div {
+:is(.app.theme-midnight, .app.theme-dusk) .m-habits-hero > div {
   background: linear-gradient(90deg, #202b29f2, #202b2980);
 }
-.app.theme-midnight .m-habits-hero :is(h2, div > span) {
+:is(.app.theme-midnight, .app.theme-dusk) .m-habits-hero :is(h2, div > span) {
   color: #eef5e8;
 }
-.app.theme-midnight :is(.habits-hero, .project-banner, .m-project-hero) {
+:is(.app.theme-midnight, .app.theme-dusk) :is(.habits-hero, .project-banner, .m-project-hero) {
   background: var(--ui-raised) !important;
   color: var(--ui-text);
 }
-.app.theme-midnight
+:is(.app.theme-midnight, .app.theme-dusk)
   :is(
     .habits-hero h2,
     .habits-hero p,
@@ -986,81 +986,81 @@ html[data-theme="dusk"] body {
   ) {
   color: var(--ui-text);
 }
-.app.theme-midnight .m-project-hero > span {
+:is(.app.theme-midnight, .app.theme-dusk) .m-project-hero > span {
   background: linear-gradient(90deg, #292f3ef2, #292f3e22);
 }
-.app.theme-midnight .m-project-hero > button {
+:is(.app.theme-midnight, .app.theme-dusk) .m-project-hero > button {
   background: var(--ui-surface);
   color: var(--ui-text);
 }
-.app.theme-midnight .daily-spark {
+:is(.app.theme-midnight, .app.theme-dusk) .daily-spark {
   background: var(--ui-raised);
   color: var(--ui-text);
   border-color: var(--ui-line);
 }
-.app.theme-midnight .daily-spark .eyebrow {
+:is(.app.theme-midnight, .app.theme-dusk) .daily-spark .eyebrow {
   color: var(--ui-muted);
 }
-.app.theme-midnight .project-new {
+:is(.app.theme-midnight, .app.theme-dusk) .project-new {
   background: var(--ui-soft);
   color: var(--ui-text);
   border-color: var(--ui-line);
 }
-.app.theme-midnight .project-new > span {
+:is(.app.theme-midnight, .app.theme-dusk) .project-new > span {
   color: var(--ui-muted);
 }
-.app.theme-midnight .habit-row .habit-name > span {
+:is(.app.theme-midnight, .app.theme-dusk) .habit-row .habit-name > span {
   color: var(--ui-text);
 }
-.app.theme-midnight .habit-tick {
+:is(.app.theme-midnight, .app.theme-dusk) .habit-tick {
   border-color: var(--ui-muted);
 }
-.app.theme-midnight .habit-tick:checked,
-.app.theme-midnight .habit-mini.done .habit-tick {
+:is(.app.theme-midnight, .app.theme-dusk) .habit-tick:checked,
+:is(.app.theme-midnight, .app.theme-dusk) .habit-mini.done .habit-tick {
   background: var(--ui-accent);
   color: var(--ui-accentInk);
   border-color: var(--ui-accent);
 }
-.app.theme-midnight .task-row.completed .task-title {
+:is(.app.theme-midnight, .app.theme-dusk) .task-row.completed .task-title {
   color: var(--ui-muted);
 }
 /* Emotional colors remain distinct, but at a comfortable dark luminance. */
-.app.theme-midnight .mood-checkin {
+:is(.app.theme-midnight, .app.theme-dusk) .mood-checkin {
   --mood-ink: var(--mood-color) !important;
   background: color-mix(in srgb, var(--mood-color) 17%, var(--ui-bg));
   color: var(--mood-color);
   border: 1px solid color-mix(in srgb, var(--mood-color) 25%, transparent);
 }
-.app.theme-midnight .mood-checkin:before {
+:is(.app.theme-midnight, .app.theme-dusk) .mood-checkin:before {
   border-color: #ffffff07;
 }
-.app.theme-midnight
+:is(.app.theme-midnight, .app.theme-dusk)
   .mood-checkin
   :is(.mood-primary, .mood-tags > button[aria-pressed="true"]) {
   background: var(--mood-color);
   color: #19222d;
 }
-.app.theme-midnight
+:is(.app.theme-midnight, .app.theme-dusk)
   .mood-checkin
   :is(.mood-date-display, .mood-saved-tick, .saved-mood-tags > span) {
   background: #ffffff0c;
 }
-.app.theme-midnight .mood-slide textarea {
+:is(.app.theme-midnight, .app.theme-dusk) .mood-slide textarea {
   background: #14182055;
   border-color: #ffffff26;
   color: var(--mood-color);
 }
-.app.theme-midnight .feeling-slider::-webkit-slider-thumb {
+:is(.app.theme-midnight, .app.theme-dusk) .feeling-slider::-webkit-slider-thumb {
   border-color: var(--ui-bg);
 }
-.app.theme-midnight .feeling-slider::-moz-range-thumb {
+:is(.app.theme-midnight, .app.theme-dusk) .feeling-slider::-moz-range-thumb {
   border-color: var(--ui-bg);
 }
-.app.theme-midnight .mood-chart-point > circle:nth-child(2) {
+:is(.app.theme-midnight, .app.theme-dusk) .mood-chart-point > circle:nth-child(2) {
   fill: var(--mood-point);
   stroke: var(--ui-surface);
 }
-.app.theme-midnight .mood-calendar-grid > button[style] {
+:is(.app.theme-midnight, .app.theme-dusk) .mood-calendar-grid > button[style] {
   background: color-mix(
     in srgb,
     var(--day-mood) 20%,
@@ -1068,13 +1068,13 @@ html[data-theme="dusk"] body {
   ) !important;
   color: var(--day-mood) !important;
 }
-.app.theme-midnight .mood-calendar-grid > button.today {
+:is(.app.theme-midnight, .app.theme-dusk) .mood-calendar-grid > button.today {
   outline-color: var(--ui-accent);
 }
-.app.theme-midnight .mood-calendar-grid > button:disabled {
+:is(.app.theme-midnight, .app.theme-dusk) .mood-calendar-grid > button:disabled {
   opacity: 0.45;
 }
-.app.theme-midnight .mood-remove {
+:is(.app.theme-midnight, .app.theme-dusk) .mood-remove {
   border-color: #ffffff18;
 }
 @keyframes midnight-win {
@@ -1089,7 +1089,7 @@ html[data-theme="dusk"] body {
     box-shadow: 0 0 0 0 #c4b5ed00;
   }
 }
-.app.theme-midnight .just-completed {
+:is(.app.theme-midnight, .app.theme-dusk) .just-completed {
   animation: midnight-win 0.7s ease both !important;
 }
 @media (max-width: 767px) {
@@ -1134,7 +1134,7 @@ html[data-theme="dusk"] body {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .app.theme-midnight .just-completed,
+  :is(.app.theme-midnight, .app.theme-dusk) .just-completed,
   .night-illustration {
     animation: none !important;
   }
@@ -1168,7 +1168,7 @@ html[data-theme="dusk"] body {
 .app[data-theme] .daily-spark > span > .eyebrow {
   color: #725867;
 }
-.app.theme-midnight .daily-spark > span > .eyebrow {
+:is(.app.theme-midnight, .app.theme-dusk) .daily-spark > span > .eyebrow {
   color: var(--ui-muted);
 }
 .app[data-theme] .m-add-row {
@@ -1179,7 +1179,7 @@ html[data-theme="dusk"] body {
 .app[data-theme] .m-add-row:hover {
   background: var(--ui-selected);
 }
-.app.theme-midnight .m-journal-tile small {
+:is(.app.theme-midnight, .app.theme-dusk) .m-journal-tile small {
   background: #252c26;
   color: #f8f4df;
 }
@@ -1217,5 +1217,17 @@ html[data-theme="dusk"] body {
 }
 .app[data-theme]
   :is(.board-task-title, .board-column > h3, .search-results > button) {
+  color: var(--ui-text);
+}
+
+/* "A moment for you" photo tile: tinted by the active palette (light and dark). */
+.app[data-theme] .m-journal-tile {
+  background: var(--ui-cardA);
+}
+.app[data-theme] .m-journal-tile > img {
+  mix-blend-mode: normal;
+  opacity: 1;
+}
+.app[data-theme] .m-journal-tile :is(h3, span, p) {
   color: var(--ui-text);
 }
