@@ -15,10 +15,11 @@ async function onboard(p) {
 test.describe("Focus page on phone", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
-  test("shows companion, week and a note after a finished session", async ({ page }) => {
+  test("shows the plant, garden, week and a note after a finished session", async ({ page }) => {
     await onboard(page);
     await dock(page).getByRole("button", { name: "Focus", exact: true }).click();
-    await expect(page.getByRole("button", { name: /Sunny is ready/ })).toBeVisible();
+    await expect(page.getByRole("img", { name: /Focus plant/ })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Your garden today" })).toBeAttached();
     await expect(page.getByRole("region", { name: "Your last seven days" })).toBeAttached();
 
     await page.evaluate(() => {
@@ -31,6 +32,8 @@ test.describe("Focus page on phone", () => {
     await dock(page).getByRole("button", { name: "Focus", exact: true }).click();
     await expect(page.getByText("Session complete. Nicely done!")).toBeVisible({ timeout: 10000 });
     await expect(page.getByRole("heading", { name: "What did you do?" })).toBeVisible();
+    // Auto-start is on by default, so the short break begins by itself
+    await expect(page.locator(".zen-focus-container.is-running")).toBeVisible();
 
     await page.getByPlaceholder("A few words are enough.").fill("Read two chapters");
     await page.getByRole("button", { name: "Save note", exact: true }).click();
@@ -44,11 +47,35 @@ test.describe("Focus page on phone", () => {
     await onboard(page);
     await dock(page).getByRole("button", { name: "Focus", exact: true }).click();
     const names = await page.evaluate(() => ({
-      companion: getComputedStyle(document.querySelector(".fr-companion svg")).animationName,
-      petalsOn: getComputedStyle(document.querySelector(".fr-petal")).animationName,
+      plant: getComputedStyle(document.querySelector(".fg-sway")).animationName,
+      week: getComputedStyle(document.querySelector(".fr-bar")).animationName,
     }));
-    expect(names.companion).toBe("none");
-    expect(names.petalsOn).toBe("none");
+    expect(names.plant).toBe("none");
+    expect(names.week).toBe("none");
+  });
+
+  test("leaving the page while a session runs wilts the plant", async ({ page }) => {
+    await onboard(page);
+    await dock(page).getByRole("button", { name: "Focus", exact: true }).click();
+    await page.getByRole("button", { name: "Start session", exact: true }).click();
+    await expect(page.getByRole("img", { name: /Focus plant/ })).toHaveAttribute("aria-label", /Stay|grow|Planted|sprout|Growing|Leafy|Almost|bloom/);
+
+    await page.evaluate(() => {
+      Object.defineProperty(document, "hidden", { configurable: true, get: () => true });
+      document.dispatchEvent(new Event("visibilitychange"));
+    });
+    await page.reload();
+    await dock(page).getByRole("button", { name: "Focus", exact: true }).click();
+    await expect(page.getByRole("img", { name: /Focus plant. Wilted/ })).toBeVisible();
+    await expect(page.locator(".fg-plant.is-wilted")).toBeVisible();
+  });
+
+  test("quick session lengths change the timer while it is stopped", async ({ page }) => {
+    await onboard(page);
+    await dock(page).getByRole("button", { name: "Focus", exact: true }).click();
+    await page.getByRole("button", { name: "10 min", exact: true }).click();
+    await expect(page.locator(".big-clock")).toHaveText("10:00");
+    await expect(page.getByRole("button", { name: "10 min", exact: true })).toHaveAttribute("aria-pressed", "true");
   });
 });
 

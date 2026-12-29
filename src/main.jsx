@@ -65,6 +65,7 @@ import ThemePreview from "./ThemePreview.jsx";
 import ProjectArtwork from "./ProjectArtwork.jsx";
 import ZenPulseFocus from "./ZenPulseFocus.jsx";
 import { FocusNoteCard, FocusWeek } from "./FocusRefresh.jsx";
+import { GardenRow, markPlantWilted } from "./FocusGarden.jsx";
 import QuickAddSheet from "./QuickAddSheet.jsx";
 import PhoneHabitEditor from "./PhoneHabitEditor.jsx";
 import PhoneReminders from "./PhoneReminders.jsx";
@@ -520,12 +521,42 @@ function App() {
         }));
         setPendingNote({ id: sid, taskId: timer.taskId, minutes: mins });
       }
-      setTimer((t) => ({ ...t, running: false, remaining: 0 }));
+      // Auto-start (phone only): focus hands over to a short break, and a break hands back to focus.
+      const autoNext =
+        isMobile &&
+        (() => {
+          try {
+            return localStorage.getItem("daylight.autoNext") !== "off";
+          } catch {
+            return true;
+          }
+        })();
+      const nextMode = timer.mode === "focus" ? "break" : "focus";
+      const nextMins = nextMode === "break" ? 5 : data?.profile.focus || 25;
+      const nextUntil = Date.now() + nextMins * 60000;
+      if (autoNext) {
+        setTimer((t) => ({
+          ...t,
+          mode: nextMode,
+          running: true,
+          remaining: nextMins * 60,
+          until: nextUntil,
+          duration: nextMins,
+        }));
+        // A focus started while the page is hidden is a session the user left.
+        if (nextMode === "focus" && document.hidden) markPlantWilted(nextUntil);
+      } else {
+        setTimer((t) => ({ ...t, running: false, remaining: 0 }));
+      }
       playChime("focus-complete");
       notify(
         timer.mode === "focus"
-          ? "Focus session complete. Make a little room for a break."
-          : "Break complete. Ready for a fresh start?",
+          ? autoNext
+            ? "Focus session complete. A short break has started."
+            : "Focus session complete. Make a little room for a break."
+          : autoNext
+            ? "Break over. Focus has started."
+            : "Break complete. Ready for a fresh start?",
       );
       if ("Notification" in window && Notification.permission === "granted")
         new Notification("Daylight", {
@@ -788,6 +819,9 @@ function App() {
       };
     });
   };
+  // Quick session lengths (phone). Only used while the timer is stopped.
+  const setTimerMinutes = (minutes) =>
+    setTimer((t) => ({ ...t, duration: minutes, remaining: minutes * 60 }));
   const startPause = () => {
     if (timer.running)
       setTimer((t) => ({ ...t, running: false, remaining: seconds }));
@@ -1597,6 +1631,7 @@ function App() {
                 onToggle={startPause}
                 onReset={resetTimer}
                 onAdjustDuration={adjustTimerDuration}
+                onSetDuration={setTimerMinutes}
                 onSelect={(id) => setTimer((t) => ({ ...t, taskId: id }))}
                 sessions={data.sessions}
                 pendingNote={pendingNote}
@@ -2741,6 +2776,7 @@ function FocusView({
   onReset,
   onSelect,
   onAdjustDuration,
+  onSetDuration,
   sessions,
 }) {
   const pendingTask = pendingNote
@@ -2752,9 +2788,13 @@ function FocusView({
       key,
       label: parseDate(key).toLocaleDateString("en-US", { weekday: "short" }),
       count: sessions.filter((s) => dateKey(new Date(s.at)) === key).length,
+      minutes: sessions
+        .filter((s) => dateKey(new Date(s.at)) === key)
+        .reduce((n, s) => n + s.minutes, 0),
       isToday: key === today(),
     };
   });
+  const todaySessions = sessions.filter((s) => dateKey(new Date(s.at)) === today());
   return (
     <>
       <p className="view-intro">Quiet the noise. Make room for one thing.</p>
@@ -2767,6 +2807,8 @@ function FocusView({
         onReset={onReset}
         onSelect={onSelect}
         onAdjustDuration={onAdjustDuration}
+        onSetDuration={onSetDuration}
+        sessions={sessions}
         phone={phone}
         celebrateId={pendingNote ? pendingNote.id : null}
       />
@@ -2810,8 +2852,13 @@ function FocusView({
             <span>your focus rhythm</span>
           </div>
         </div>
+        {phone && <GardenRow sessions={todaySessions} />}
         {phone && (
-          <FocusWeek days={week} total={week.reduce((n, d) => n + d.count, 0)} />
+          <FocusWeek
+            days={week}
+            total={week.reduce((n, d) => n + d.count, 0)}
+            totalMinutes={week.reduce((n, d) => n + d.minutes, 0)}
+          />
         )}
         <div className="focus-tip">
           <Flower size={42} color="#d1b8de" />
