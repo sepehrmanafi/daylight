@@ -467,16 +467,16 @@ function hexPoints(cx, cy, r) {
   }).join(" ");
 }
 
-function HoneyScene() {
+function RoseScene() {
   const cells = [
-    [48, 78, 22, "#f2b89a"], [84, 56, 22, "#e8977a"], [84, 100, 22, "#f6cdb6"],
-    [262, 226, 22, "#e8977a"], [298, 204, 22, "#f6cdb6"], [298, 248, 22, "#f2b89a"],
+    [48, 78, 22, "#f6c2bb"], [84, 56, 22, "#e7959a"], [84, 100, 22, "#fbdcd4"],
+    [262, 226, 22, "#e7959a"], [298, 204, 22, "#fbdcd4"], [298, 248, 22, "#f6c2bb"],
   ];
   return (
     <>
       <path
         d="M70 80C110 40 250 40 292 96C326 142 316 232 262 268C200 304 110 296 70 236C40 190 36 118 70 80Z"
-        fill="#f8d2bd"
+        fill="#fbd6cf"
         className="onboard-flat__blob"
       />
       {cells.map(([x, y, r, fill], i) => (
@@ -491,9 +491,9 @@ function HoneyScene() {
         />
       ))}
       <Rings x={120} y={150} />
-      <Person x={120} shirt="#d9825b" left={[100, 196]} right={[178, 150]} />
-      <Buddy x={40} y={214} body="#ffd9b8" delay="0s" />
-      <Buddy x={206} y={256} body="#f6a58a" delay="-1.2s" />
+      <Person x={120} shirt="#c9616b" left={[100, 196]} right={[178, 150]} />
+      <Buddy x={40} y={214} body="#ffe0d6" delay="0s" />
+      <Buddy x={206} y={256} body="#e7959a" delay="-1.2s" />
       <Burst x={120} y={100} />
     </>
   );
@@ -533,7 +533,7 @@ function DuskScene() {
 
 export function FlatThemeScene({ theme }) {
   const scene =
-    theme === "blossom" ? <BlossomScene /> : theme === "sage" ? <SageScene /> : theme === "midnight" ? <MidnightScene /> : theme === "honey" ? <HoneyScene /> : theme === "dusk" ? <DuskScene /> : <SunshineScene />;
+    theme === "blossom" ? <BlossomScene /> : theme === "sage" ? <SageScene /> : theme === "midnight" ? <MidnightScene /> : theme === "honey" ? <RoseScene /> : theme === "dusk" ? <DuskScene /> : <SunshineScene />;
   return (
     <div className={`onboard-svg-scene scene-theme scene-${theme}`} aria-hidden="true">
       <svg viewBox="0 0 340 320" fill="none" xmlns="http://www.w3.org/2000/svg">
