@@ -22,14 +22,14 @@ const palette = {
     card: "rgb(52, 50, 74)",
   },
   honey: {
-    bg: "rgb(253, 243, 228)",
-    hero: "rgb(245, 201, 138)",
-    card: "rgb(251, 217, 166)",
+    bg: "rgb(251, 238, 230)",
+    hero: "rgb(242, 184, 154)",
+    card: "rgb(246, 196, 168)",
   },
   dusk: {
-    bg: "rgb(18, 26, 34)",
-    hero: "rgb(37, 57, 75)",
-    card: "rgb(44, 66, 86)",
+    bg: "rgb(16, 26, 20)",
+    hero: "rgb(31, 58, 43)",
+    card: "rgb(41, 71, 58)",
   },
 };
 const stored = (p) =>
