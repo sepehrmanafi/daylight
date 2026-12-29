@@ -469,14 +469,14 @@ function hexPoints(cx, cy, r) {
 
 function HoneyScene() {
   const cells = [
-    [48, 78, 22, "#f5c98a"], [84, 56, 22, "#f1b869"], [84, 100, 22, "#f7d59e"],
-    [262, 226, 22, "#f1b869"], [298, 204, 22, "#f7d59e"], [298, 248, 22, "#f5c98a"],
+    [48, 78, 22, "#f2b89a"], [84, 56, 22, "#e8977a"], [84, 100, 22, "#f6cdb6"],
+    [262, 226, 22, "#e8977a"], [298, 204, 22, "#f6cdb6"], [298, 248, 22, "#f2b89a"],
   ];
   return (
     <>
       <path
         d="M70 80C110 40 250 40 292 96C326 142 316 232 262 268C200 304 110 296 70 236C40 190 36 118 70 80Z"
-        fill="#fbe1b8"
+        fill="#f8d2bd"
         className="onboard-flat__blob"
       />
       {cells.map(([x, y, r, fill], i) => (
@@ -491,9 +491,9 @@ function HoneyScene() {
         />
       ))}
       <Rings x={120} y={150} />
-      <Person x={120} shirt="#e8a24a" left={[100, 196]} right={[178, 150]} />
-      <Buddy x={40} y={214} body="#ffd27a" delay="0s" />
-      <Buddy x={206} y={256} body="#ffb3a1" delay="-1.2s" />
+      <Person x={120} shirt="#d9825b" left={[100, 196]} right={[178, 150]} />
+      <Buddy x={40} y={214} body="#ffd9b8" delay="0s" />
+      <Buddy x={206} y={256} body="#f6a58a" delay="-1.2s" />
       <Burst x={120} y={100} />
     </>
   );
@@ -507,7 +507,7 @@ function DuskScene() {
     <>
       <path
         d="M60 90C40 160 30 240 100 270C180 300 280 280 300 190C320 100 260 40 180 40C110 40 80 50 60 90Z"
-        fill="#2a3f52"
+        fill="#22402f"
         className="onboard-flat__blob"
       />
       {stars.map(([x, y, s, d], i) => (
@@ -519,13 +519,13 @@ function DuskScene() {
           style={{ "--delay": `${d}s` }}
         />
       ))}
-      <circle cx="240" cy="168" r="44" fill="#f2a57a" stroke={INK} strokeWidth="3" className="onboard-flat__float" />
-      <path d="M0 262C60 226 130 232 190 268L190 320L0 320Z" fill="#1f3a44" />
-      <path d="M150 300C210 270 270 274 340 300L340 320L150 320Z" fill="#274a50" />
+      <circle cx="240" cy="168" r="44" fill="#cfeedd" stroke={INK} strokeWidth="3" className="onboard-flat__float" />
+      <path d="M0 262C60 226 130 232 190 268L190 320L0 320Z" fill="#1a3024" />
+      <path d="M150 300C210 270 270 274 340 300L340 320L150 320Z" fill="#24462f" />
       <Rings x={120} y={150} />
-      <Person x={120} shirt="#8fb9c9" left={[100, 196]} right={[150, 196]} eyesClosed />
-      <Buddy x={40} y={214} body="#9cc9d8" delay="0s" />
-      <Buddy x={296} y={222} body="#c9b8f0" delay="-1.2s" />
+      <Person x={120} shirt="#7fd3ae" left={[100, 196]} right={[150, 196]} eyesClosed />
+      <Buddy x={40} y={214} body="#9fdcc0" delay="0s" />
+      <Buddy x={296} y={222} body="#d9c98a" delay="-1.2s" />
       <Burst x={120} y={100} />
     </>
   );

@@ -18,11 +18,11 @@ html[data-theme="midnight"] body {
 }
 html[data-theme="honey"],
 html[data-theme="honey"] body {
-  background: #fdf3e4;
+  background: #fbeee6;
 }
 html[data-theme="dusk"],
 html[data-theme="dusk"] body {
-  background: #121a22;
+  background: #101a14;
   color-scheme: dark;
 }
 .app[data-theme],
@@ -727,7 +727,7 @@ html[data-theme="dusk"] body {
   color: #e6d9ff;
 }
 .journey-palettes > button[data-theme-option="dusk"] > i {
-  color: #e2f0f6;
+  color: #e3f5ec;
 }
 .journey-palettes > button > span {
   font-size: 12px;
