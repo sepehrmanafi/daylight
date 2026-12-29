@@ -15,17 +15,9 @@ import {
   Coffee,
 } from "lucide-react";
 import { playChime, playHalfwayChime, startAmbientSound, stopAmbientSound } from "./audio.js";
-import { FocusCelebrate } from "./FocusRefresh.jsx";
-import {
-  GrowingPlant,
-  PomodoroTrack,
-  markPlantWilted,
-  plantWiltedFor,
-} from "./FocusGarden.jsx";
 import "./flatControls.css";
 import "./bottomBars.css";
 import "./focusThemed.css";
-import "./focusPhone.css";
 
 /**
  * ZenPulseFocus: A calm, ultra-minimalist, editorial focus environment.
@@ -47,116 +39,10 @@ export default function ZenPulseFocus({
   onReset,
   onSelect,
   onAdjustDuration,
-  phone = false,
-  celebrateId = null,
-  sessions = [],
-  onSetDuration,
 }) {
   const [sound, setSound] = useState(false);
   const [soundType, setSoundType] = useState("brown");
   const [mode, setMode] = useState(timer.mode || "focus"); // "focus" or "break"
-
-  // Phone-only extras: growing plant, celebration, halfway bell, auto-start
-  const [celebrating, setCelebrating] = useState(false);
-  const [autoNext, setAutoNext] = useState(() => {
-    try {
-      return localStorage.getItem("daylight.autoNext") !== "off";
-    } catch {
-      return true;
-    }
-  });
-  const [bellOn, setBellOn] = useState(() => {
-    try {
-      return localStorage.getItem("daylight.focusBell") === "on";
-    } catch {
-      return false;
-    }
-  });
-  const initialCelebrateId = useRef(celebrateId);
-  const prevSeconds = useRef(seconds);
-
-  // Celebrate only when a session finishes while this page is open
-  useEffect(() => {
-    if (!phone || !celebrateId || celebrateId === initialCelebrateId.current) return;
-    setCelebrating(true);
-    const t = setTimeout(() => setCelebrating(false), 2800);
-    return () => clearTimeout(t);
-  }, [celebrateId, phone]);
-
-  // Halfway bell: rings once when the countdown crosses half of the session
-  useEffect(() => {
-    const total = (timer.duration || profile.focus || 25) * 60;
-    const before = prevSeconds.current;
-    prevSeconds.current = seconds;
-    if (
-      phone &&
-      bellOn &&
-      timer.running &&
-      timer.mode === "focus" &&
-      before > total / 2 &&
-      seconds <= total / 2 &&
-      seconds > 0
-    ) {
-      playHalfwayChime();
-    }
-  }, [seconds]);
-
-  const toggleBell = () => {
-    setBellOn((v) => {
-      const next = !v;
-      try {
-        localStorage.setItem("daylight.focusBell", next ? "on" : "off");
-      } catch {}
-      return next;
-    });
-  };
-
-  const toggleAutoNext = () => {
-    setAutoNext((v) => {
-      const next = !v;
-      try {
-        localStorage.setItem("daylight.autoNext", next ? "on" : "off");
-      } catch {}
-      return next;
-    });
-  };
-
-  // Leaving the page during a running session wilts the plant. The mark is keyed
-  // to the session end time, so it also holds across a reload or a trip to another view.
-  const timerRef = useRef(timer);
-  timerRef.current = timer;
-  useEffect(() => {
-    if (!phone) return;
-    const leave = () => {
-      const t = timerRef.current;
-      if (t.running && t.until) markPlantWilted(t.until);
-    };
-    const onVisibility = () => {
-      if (document.hidden) leave();
-    };
-    document.addEventListener("visibilitychange", onVisibility);
-    window.addEventListener("pagehide", leave);
-    return () => {
-      document.removeEventListener("visibilitychange", onVisibility);
-      window.removeEventListener("pagehide", leave);
-      leave();
-    };
-  }, [phone]);
-  const wilted =
-    phone && plantWiltedFor(timer.until) && (timer.running || seconds === 0);
-  const sessionMins = timer.duration || profile.focus || 25;
-  const doneOnTask = timer.taskId
-    ? sessions.filter((s) => s.taskId === timer.taskId).length
-    : 0;
-  const plantStatus = wilted
-    ? "Wilted. Start a new session to plant again."
-    : timer.mode === "break"
-      ? "Resting. Your plant waits for the next focus."
-      : timer.running
-        ? "Stay on this page to keep it growing."
-        : seconds < sessionMins * 60
-          ? "Paused. Resume to keep it growing."
-          : "Start a session and watch it grow.";
 
   // Clean up sound on unmount
   useEffect(() => {
@@ -211,7 +97,7 @@ export default function ZenPulseFocus({
 
   return (
     <div
-      className={`zen-focus-container ${timer.running ? "is-running" : "is-paused"} ${phone ? "is-phone" : ""}`}
+      className={`zen-focus-container ${timer.running ? "is-running" : "is-paused"}`}
     >
       {/* Top subtle controls: audio & status */}
       <header className="zen-focus-header">
@@ -233,17 +119,6 @@ export default function ZenPulseFocus({
         </div>
 
         <div className="zen-sound-controls">
-          {phone && (
-            <button
-              type="button"
-              className={`zen-sound-toggle ${bellOn ? "active" : ""}`}
-              onClick={toggleBell}
-              aria-pressed={bellOn}
-              title="A soft bell at the halfway point"
-            >
-              <span>{bellOn ? "Halfway bell on" : "Halfway bell off"}</span>
-            </button>
-          )}
           <button
             type="button"
             className={`zen-sound-toggle ${sound ? "active" : ""}`}
@@ -304,20 +179,6 @@ export default function ZenPulseFocus({
           </div>
         </div>
 
-        {phone && (
-          <section className="fg-stage-card" aria-label="Focus plant">
-            <GrowingPlant
-              ratio={progressRatio}
-              wilted={wilted}
-              running={timer.running}
-              resting={timer.mode === "break"}
-            />
-            <p className="fg-status" aria-live="polite">
-              {plantStatus}
-            </p>
-            <PomodoroTrack done={doneOnTask} hasTask={Boolean(timer.taskId)} />
-          </section>
-        )}
 
         {/* Circular Dial & Breathing Aura Ring */}
         <div className="zen-dial-wrapper">
@@ -394,26 +255,6 @@ export default function ZenPulseFocus({
           </button>
         </div>
 
-        {/* Phone: quick session lengths, shown only while the timer is stopped */}
-        {phone && timer.mode === "focus" && !timer.running && (
-          <div className="fg-presets" role="group" aria-label="Session length">
-            {[10, 25, 45, 60].map((m) => {
-              const active = sessionMins === m;
-              return (
-                <button
-                  key={m}
-                  type="button"
-                  className={`fg-preset ${active ? "is-active" : ""}`}
-                  aria-pressed={active}
-                  onClick={() => onSetDuration?.(m)}
-                >
-                  {m} min
-                </button>
-              );
-            })}
-          </div>
-        )}
-
         {/* Primary Controls */}
         <div className="zen-actions">
           <button
@@ -436,23 +277,8 @@ export default function ZenPulseFocus({
             <span>Reset</span>
           </button>
         </div>
-        {phone && (
-          <button
-            type="button"
-            className={`fg-auto ${autoNext ? "is-on" : ""}`}
-            onClick={toggleAutoNext}
-            aria-pressed={autoNext}
-          >
-            <span className="fg-auto-dot" aria-hidden="true" />
-            <span>
-              Auto-start next: {autoNext ? "on" : "off"}
-              <small>Break after focus, then focus again.</small>
-            </span>
-          </button>
-        )}
       </main>
 
-      {phone && celebrating && <FocusCelebrate />}
 
       {/* Gentle footer note */}
       <footer className="zen-focus-footer">

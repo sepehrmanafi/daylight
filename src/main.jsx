@@ -64,8 +64,9 @@ import { THEMES as themes, themeVars, useThemeChrome } from "./themes.js";
 import ThemePreview from "./ThemePreview.jsx";
 import ProjectArtwork from "./ProjectArtwork.jsx";
 import ZenPulseFocus from "./ZenPulseFocus.jsx";
+import PhoneFocus from "./PhoneFocus.jsx";
 import { FocusNoteCard, FocusWeek } from "./FocusRefresh.jsx";
-import { GardenRow, markPlantWilted } from "./FocusGarden.jsx";
+import { markAway } from "./focusAway.js";
 import QuickAddSheet from "./QuickAddSheet.jsx";
 import PhoneHabitEditor from "./PhoneHabitEditor.jsx";
 import PhoneReminders from "./PhoneReminders.jsx";
@@ -544,7 +545,7 @@ function App() {
           duration: nextMins,
         }));
         // A focus started while the page is hidden is a session the user left.
-        if (nextMode === "focus" && document.hidden) markPlantWilted(nextUntil);
+        if (nextMode === "focus" && document.hidden) markAway(nextUntil);
       } else {
         setTimer((t) => ({ ...t, running: false, remaining: 0 }));
       }
@@ -2794,24 +2795,29 @@ function FocusView({
       isToday: key === today(),
     };
   });
-  const todaySessions = sessions.filter((s) => dateKey(new Date(s.at)) === today());
+  const timerProps = {
+    seconds,
+    timer,
+    tasks,
+    profile,
+    onToggle,
+    onReset,
+    onSelect,
+    onAdjustDuration,
+  };
   return (
     <>
       <p className="view-intro">Quiet the noise. Make room for one thing.</p>
-      <ZenPulseFocus
-        seconds={seconds}
-        timer={timer}
-        tasks={tasks}
-        profile={profile}
-        onToggle={onToggle}
-        onReset={onReset}
-        onSelect={onSelect}
-        onAdjustDuration={onAdjustDuration}
-        onSetDuration={onSetDuration}
-        sessions={sessions}
-        phone={phone}
-        celebrateId={pendingNote ? pendingNote.id : null}
-      />
+      {phone ? (
+        <PhoneFocus
+          {...timerProps}
+          onSetDuration={onSetDuration}
+          sessions={sessions}
+          celebrateId={pendingNote ? pendingNote.id : null}
+        />
+      ) : (
+        <ZenPulseFocus {...timerProps} />
+      )}
       {phone && pendingNote && (
         <FocusNoteCard
           key={pendingNote.id}
@@ -2822,6 +2828,7 @@ function FocusView({
         />
       )}
       <div className="focus-bottom">
+        {!phone && (
         <div className="focus-summary">
           <span className="stat-icon purple">
             <Timer size={22} />
@@ -2852,7 +2859,7 @@ function FocusView({
             <span>your focus rhythm</span>
           </div>
         </div>
-        {phone && <GardenRow sessions={todaySessions} />}
+        )}
         {phone && (
           <FocusWeek
             days={week}
