@@ -1,6 +1,7 @@
 import React, { useRef, useState, useEffect } from "react";
 import {
   Sun,
+  Leaf,
   Moon,
   ArrowRight,
   ArrowLeft,
@@ -539,6 +540,8 @@ export default function SetupJourney({
                         <i>
                           {p.theme === id ? (
                             <Check size={17} />
+                          ) : id === "dusk" ? (
+                            <Leaf size={17} />
                           ) : t.mode === "dark" ? (
                             <Moon size={17} />
                           ) : null}
